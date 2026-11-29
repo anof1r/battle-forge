@@ -49,6 +49,8 @@ export interface PlayerInventoryState {
   open: boolean;
   quantity: number;
   selected: InventoryItem | null;
+  effectTargetId: string;
+  effectRoll: number;
 }
 
 // Factories give each session fresh collections and one complete reset per workflow.
@@ -94,4 +96,6 @@ export const createInventoryState = (): PlayerInventoryState => ({
   open: false,
   quantity: 1,
   selected: null,
+  effectTargetId: 'self',
+  effectRoll: 0,
 });

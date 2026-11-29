@@ -4,6 +4,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { DATA_ROOT, itemTemplatePath } from '../../../core/constants/data-paths.constants';
 import { ITEM_RARITY } from '../../../core/constants/item-rarity.constants';
 import { ItemTemplate, ItemTemplateDraft } from '../../../core/models';
+import { normalizeGameEffects } from '../../../core/models/game-effect.model';
 import { RealtimeDataService } from '../../../core/services/realtime-data.service';
 
 @Injectable({ providedIn: 'root' })
@@ -40,11 +41,13 @@ export class ItemLibraryService {
   }
 
   private normalize(id: string, item: Partial<ItemTemplate>): ItemTemplate {
+    const effects = normalizeGameEffects(item.effects);
     return {
       id: item.id ?? id,
       name: item.name ?? 'Предмет без названия',
       description: item.description ?? '',
       effectFormula: item.effectFormula ?? '',
+      ...(effects.length > 0 ? { effects } : {}),
       defaultQuantity: Math.max(1, Math.floor(item.defaultQuantity ?? 1)),
       rarity: item.rarity ?? ITEM_RARITY.COMMON,
       isStackable: item.isStackable ?? true,

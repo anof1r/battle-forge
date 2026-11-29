@@ -78,6 +78,25 @@ describe('InventoryService', () => {
     );
   });
 
+  it('preserves configured effects when adding a reusable item to inventory', async () => {
+    characterService.loadCharacter.mockResolvedValue(character());
+
+    await service.giveItem('Aria', {
+      name: 'Healing potion',
+      quantity: 1,
+      effects: [{ kind: 'healing', target: 'selected' }],
+    });
+
+    expect(characterService.saveCharacter).toHaveBeenCalledWith(
+      expect.objectContaining({
+        inventory: [expect.objectContaining({
+          name: 'Healing potion',
+          effects: [{ kind: 'healing', target: 'selected' }],
+        })],
+      }),
+    );
+  });
+
   it('creates a separate entry when a reusable template is not stackable', async () => {
     characterService.loadCharacter.mockResolvedValue(character([item({ isStackable: false })]));
     vi.spyOn(crypto, 'randomUUID').mockReturnValue('00000000-0000-4000-8000-000000000004');

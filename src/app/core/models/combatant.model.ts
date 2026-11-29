@@ -2,6 +2,7 @@ import { CombatantStatus, CombatantType } from '../constants/combatant.constants
 import { StatusEffectTrigger, StatusEffectType } from '../constants/status-effect.constants';
 import { AvatarReference } from './avatar.model';
 import { EnemyAbility, EnemyAction } from './enemy.model';
+import { GameEffectDefinition } from './game-effect.model';
 
 export interface ActiveStatusEffect {
   id: string;
@@ -88,4 +89,5 @@ export interface SpellData {
   usesRemaining?: number;
   resourceId?: string;
   resourceCost?: number;
+  effects?: GameEffectDefinition[];
 }

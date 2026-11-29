@@ -1,10 +1,12 @@
 import { ItemRarity } from '../constants/item-rarity.constants';
+import { GameEffectDefinition } from './game-effect.model';
 
 export interface ItemTemplate {
   id: string;
   name: string;
   description: string;
   effectFormula: string;
+  effects?: GameEffectDefinition[];
   defaultQuantity: number;
   rarity: ItemRarity;
   isStackable: boolean;

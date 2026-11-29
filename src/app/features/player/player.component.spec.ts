@@ -48,10 +48,12 @@ describe('PlayerComponent', () => {
   let characterService: {
     characterExists: ReturnType<typeof vi.fn>;
     loadCharacter: ReturnType<typeof vi.fn>;
+    getAllPlayers: ReturnType<typeof vi.fn>;
     saveCharacter: ReturnType<typeof vi.fn>;
     subscribeToCharacter: ReturnType<typeof vi.fn>;
     usePlayerSpell: ReturnType<typeof vi.fn>;
     useResource: ReturnType<typeof vi.fn>;
+    updatePlayerHealth: ReturnType<typeof vi.fn>;
   };
   let inventoryService: { consumeItem: ReturnType<typeof vi.fn> };
   let parser: {
@@ -71,6 +73,7 @@ describe('PlayerComponent', () => {
     addStatusEffect: ReturnType<typeof vi.fn>;
     removeStatusEffect: ReturnType<typeof vi.fn>;
     refreshStatusEffect: ReturnType<typeof vi.fn>;
+    heal: ReturnType<typeof vi.fn>;
   };
 
   const potion: InventoryItem = {
@@ -141,10 +144,12 @@ describe('PlayerComponent', () => {
     characterService = {
       characterExists: vi.fn(),
       loadCharacter: vi.fn().mockResolvedValue(null),
+      getAllPlayers: vi.fn().mockResolvedValue([]),
       saveCharacter: vi.fn().mockResolvedValue(undefined),
       subscribeToCharacter: vi.fn().mockReturnValue(of(character())),
       usePlayerSpell: vi.fn().mockResolvedValue(true),
       useResource: vi.fn().mockResolvedValue(true),
+      updatePlayerHealth: vi.fn().mockResolvedValue(undefined),
     };
     inventoryService = {
       consumeItem: vi.fn().mockResolvedValue(true),
@@ -166,6 +171,7 @@ describe('PlayerComponent', () => {
       addStatusEffect: vi.fn().mockResolvedValue(true),
       removeStatusEffect: vi.fn().mockResolvedValue(true),
       refreshStatusEffect: vi.fn().mockResolvedValue(true),
+      heal: vi.fn().mockResolvedValue(undefined),
     };
 
     TestBed.configureTestingModule({
@@ -761,6 +767,77 @@ describe('PlayerComponent', () => {
       itemName: potion.name,
       quantity: 3,
     });
+  });
+
+  it('uses the manually entered healing result on a selected combatant and consumes one dose', async () => {
+    const healingPotion: InventoryItem = {
+      ...potion,
+      effects: [{ kind: 'healing', target: 'selected' }],
+      effectFormula: '2d4 + 2',
+    };
+    battle.sortedCombatants.set([ally, enemy]);
+    component.character.set(character());
+    component.useItem(healingPotion);
+    fixture.detectChanges();
+    const effectInputs = fixture.nativeElement.querySelector('.item-effect-inputs') as HTMLElement;
+    expect(effectInputs).toHaveTextContent(healingPotion.effectFormula!);
+    expect(Array.from(effectInputs.querySelectorAll<HTMLOptionElement>('option')).map(
+      (option) => option.value,
+    )).toContain(enemy.id);
+    component.inventoryState.update((state) => ({
+      ...state,
+      effectTargetId: enemy.id,
+      effectRoll: 7,
+      quantity: 1,
+    }));
+
+    component.confirmAndUseItem();
+
+    await vi.waitFor(() => expect(battle.heal).toHaveBeenCalledWith(enemy.id, 7));
+    expect(inventoryService.consumeItem).toHaveBeenCalledWith('Aria', potion.id, 1);
+    expect(characterService.updatePlayerHealth).not.toHaveBeenCalled();
+    expect(component.inventoryState().confirmation).toMatchObject({
+      itemName: healingPotion.name,
+      icon: '\u2713',
+      effectResult: { targetName: enemy.name, amount: 7 },
+    });
+  });
+
+  it('requires a positive manual effect roll before consuming a healing item', () => {
+    const healingPotion: InventoryItem = {
+      ...potion,
+      effects: [{ kind: 'healing', target: 'selected' }],
+    };
+    component.character.set(character());
+    component.useItem(healingPotion);
+
+    component.confirmAndUseItem();
+
+    expect(inventoryService.consumeItem).not.toHaveBeenCalled();
+    expect(battle.heal).not.toHaveBeenCalled();
+    expect(component.inventoryState().open).toBe(true);
+    expect(component.inventoryState().error).not.toBeNull();
+  });
+
+  it('offers saved characters as healing targets even when they are not in initiative', async () => {
+    const healingPotion: InventoryItem = {
+      ...potion,
+      effects: [{ kind: 'healing', target: 'selected' }],
+    };
+    const borin = character({ name: 'Borin', currentHp: 8, maxHp: 30 });
+    characterService.getAllPlayers.mockResolvedValue([character(), borin]);
+    component.character.set(character());
+
+    component.useItem(healingPotion);
+
+    await vi.waitFor(() =>
+      expect(component.healingTargets()).toContainEqual({
+        id: 'player_Borin',
+        name: 'Borin',
+        currentHp: 8,
+        maxHp: 30,
+      }),
+    );
   });
 
   it('waits for persistence, prevents duplicate use and confirms the last item even after realtime removal', async () => {

@@ -16,6 +16,7 @@ import {
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { CharacterService } from '../../core/services/character.service';
 import { BattleService } from '../../core/services/battle.service';
+import { GameEffectService } from '../../core/services/game-effect.service';
 import { InventoryService } from '../../core/services/inventory.service';
 import { LoggerService } from '../../core/services/logger.service';
 import { DisplaySettingsService } from '../../core/services/display-settings.service';
@@ -88,6 +89,7 @@ export class PlayerComponent implements OnDestroy {
   private readonly parser = inject(CharacterParserService);
   private readonly characterService = inject(CharacterService);
   private readonly battleService = inject(BattleService);
+  private readonly gameEffectService = inject(GameEffectService);
   private readonly inventoryService = inject(InventoryService);
   private readonly logger = inject(LoggerService);
   private readonly i18n = inject(TranslocoService);
@@ -105,6 +107,7 @@ export class PlayerComponent implements OnDestroy {
 
   // --- Состояние персонажа ---
   readonly character = signal<ParsedCharacter | null>(null);
+  private readonly savedHealingPlayers = signal<ParsedCharacter[]>([]);
   private readonly itemConfirmationDialog =
     viewChild<ElementRef<HTMLDialogElement>>('itemConfirmationDialog');
   private readonly maintenancePromptDialog =
@@ -195,6 +198,45 @@ export class PlayerComponent implements OnDestroy {
   });
 
   readonly playerActiveEffects = computed(() => this.playerCombatant()?.activeEffects ?? []);
+  readonly healingTargets = computed(() => {
+    const character = this.character();
+    const combatants = this.combatantsInTurnOrder()
+      .filter((combatant) => combatant.status !== COMBATANT_STATUS.DEAD)
+      .map((combatant) => ({
+        id: combatant.id,
+        name: combatant.name,
+        currentHp: combatant.currentHp,
+        maxHp: combatant.maxHp,
+      }));
+    const battlePlayerNames = new Set(
+      this.combatantsInTurnOrder()
+        .filter((combatant) => combatant.type === COMBATANT_TYPE.PLAYER)
+        .map((combatant) => combatant.playerName ?? combatant.name),
+    );
+    for (const player of this.savedHealingPlayers()) {
+      if (player.name === character?.name || battlePlayerNames.has(player.name)) continue;
+      combatants.push({
+        id: `player_${player.name}`,
+        name: player.name,
+        currentHp: player.currentHp,
+        maxHp: player.maxHp,
+      });
+    }
+    const hasPlayerCombatant = this.combatantsInTurnOrder().some(
+      (combatant) =>
+        combatant.type === COMBATANT_TYPE.PLAYER &&
+        (combatant.playerName === character?.name || combatant.id === `player_${character?.name}`),
+    );
+    if (character && !hasPlayerCombatant) {
+      combatants.unshift({
+        id: 'self',
+        name: character.name,
+        currentHp: character.currentHp,
+        maxHp: character.maxHp,
+      });
+    }
+    return combatants;
+  });
   readonly maintenancePrompt = computed(() => {
     const player = this.playerCombatant();
     if (
@@ -299,6 +341,7 @@ export class PlayerComponent implements OnDestroy {
 
   private resetWorkflows(): void {
     this.closeItemUseConfirmation();
+    this.savedHealingPlayers.set([]);
     this.sheet.set(createSheetState());
     this.attackState.set(createAttackState());
     this.spellState.set(createSpellState());
@@ -885,8 +928,37 @@ export class PlayerComponent implements OnDestroy {
       error: null,
       selected: item,
       quantity: 1,
+      effectTargetId: this.playerCombatant()?.id ?? 'self',
+      effectRoll: 0,
       mode: 'use',
       open: true,
+    }));
+    if (this.isHealingItem(item)) {
+      const version = this.sessionVersion;
+      void this.characterService.getAllPlayers()
+        .then((players) => {
+          if (version === this.sessionVersion) this.savedHealingPlayers.set(players);
+        })
+        .catch((error: unknown) => this.logger.error('PlayerComponent.loadHealingTargets', error));
+    }
+  }
+
+  isHealingItem(item: InventoryItem | null | undefined): boolean {
+    return item?.effects?.some((effect) => effect.kind === 'healing') ?? false;
+  }
+
+  onItemEffectTargetChange(event: Event): void {
+    this.inventoryState.update((state) => ({
+      ...state,
+      effectTargetId: (event.target as HTMLSelectElement).value,
+    }));
+  }
+
+  onItemEffectRollInput(event: Event): void {
+    const amount = Number((event.target as HTMLInputElement).value);
+    this.inventoryState.update((state) => ({
+      ...state,
+      effectRoll: Number.isSafeInteger(amount) && amount > 0 ? amount : 0,
     }));
   }
 
@@ -896,6 +968,10 @@ export class PlayerComponent implements OnDestroy {
     const char = this.character();
     if (!item || this.inventoryState().mode !== 'use' || !char || this.inventoryState().pending)
       return;
+    if (this.isHealingItem(item)) {
+      void this.confirmHealingItem(version, item, char);
+      return;
+    }
     const quantity = this.inventoryState().quantity;
     this.inventoryState.update((state) => ({ ...state, pending: true, error: null }));
 
@@ -931,6 +1007,69 @@ export class PlayerComponent implements OnDestroy {
         if (version === this.sessionVersion)
           this.inventoryState.update((state) => ({ ...state, pending: false }));
       });
+  }
+
+  private async confirmHealingItem(
+    version: number,
+    item: InventoryItem,
+    character: ParsedCharacter,
+  ): Promise<void> {
+    const { effectTargetId, effectRoll } = this.inventoryState();
+    if (!isPositiveInteger(effectRoll)) {
+      this.inventoryState.update((state) => ({
+        ...state,
+        error: this.i18n.translate('player.items.invalidEffectRoll'),
+      }));
+      return;
+    }
+    const target = this.healingTargets().find((candidate) => candidate.id === effectTargetId);
+    if (!target) {
+      this.inventoryState.update((state) => ({
+        ...state,
+        error: this.i18n.translate('player.items.invalidEffectTarget'),
+      }));
+      return;
+    }
+
+    this.inventoryState.update((state) => ({ ...state, pending: true, error: null }));
+    try {
+      const consumed = !item.isConsumable ||
+        await this.inventoryService.consumeItem(character.name, item.id, 1);
+      if (!consumed) {
+        this.inventoryState.update((state) => ({
+          ...state,
+          error: this.i18n.translate('player.error.notEnoughItems'),
+        }));
+        return;
+      }
+
+      const effect = item.effects?.find((candidate) => candidate.kind === 'healing');
+      if (!effect) throw new Error('The configured healing effect is unavailable.');
+      await this.gameEffectService.apply(effect, target.id, effectRoll, character);
+
+      if (version !== this.sessionVersion || this.character()?.name !== character.name) return;
+      this.closeUseModal();
+      this.inventoryState.update((state) => ({
+        ...state,
+        confirmation: {
+          itemName: item.name,
+          icon: '\u2713',
+          quantity: 1,
+          effectResult: { targetName: target.name, amount: effectRoll },
+        },
+      }));
+    } catch (error: unknown) {
+      this.logger.error('PlayerComponent.confirmHealingItem', error);
+      if (version === this.sessionVersion) {
+        this.inventoryState.update((state) => ({
+          ...state,
+          error: this.i18n.translate('player.items.useError'),
+        }));
+      }
+    } finally {
+      if (version === this.sessionVersion)
+        this.inventoryState.update((state) => ({ ...state, pending: false }));
+    }
   }
 
   closeItemUseConfirmation(): void {

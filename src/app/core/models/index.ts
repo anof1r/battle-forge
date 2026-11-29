@@ -15,6 +15,7 @@ export * from './battle-turn.model';
 export * from './status-effect-definition.model';
 export * from './character-skill.model';
 export * from './item-template.model';
+export * from './game-effect.model';
 export * from './library-source.model';
 export * from './spell-template.model';
 export * from './enemy-action-template.model';

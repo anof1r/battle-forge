@@ -29,6 +29,7 @@ export class InventoryService {
               description: item.description ?? candidate.description,
               rarity: item.rarity ?? candidate.rarity,
               effectFormula: item.effectFormula ?? candidate.effectFormula,
+              ...(item.effects !== undefined ? { effects: item.effects } : {}),
               isStackable: item.isStackable ?? candidate.isStackable,
               isConsumable: item.isConsumable ?? candidate.isConsumable,
               icon: item.icon ?? candidate.icon,
@@ -46,6 +47,7 @@ export class InventoryService {
         rarity: item.rarity ?? 'common',
         icon: item.icon ?? '',
         ...(item.effectFormula ? { effectFormula: item.effectFormula } : {}),
+        ...(item.effects?.length ? { effects: item.effects } : {}),
       };
       nextInventory = [...inventory, newItem];
     }

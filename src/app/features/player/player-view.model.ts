@@ -37,4 +37,5 @@ export interface ItemUseConfirmation {
   itemName: string;
   icon: string;
   quantity: number;
+  effectResult?: { targetName: string; amount: number };
 }

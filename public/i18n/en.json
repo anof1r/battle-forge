@@ -377,6 +377,13 @@
     "items": {
       "used": "Item used",
       "quantityUsed": "Quantity used",
+      "effectFormula": "Roll formula",
+      "effectTarget": "Apply to",
+      "effectRoll": "Enter your roll result",
+      "applyEffect": "Use and apply effect",
+      "effectApplied": "Healing result applied",
+      "invalidEffectRoll": "Enter a positive whole number from your roll.",
+      "invalidEffectTarget": "Choose a valid target in the current battle.",
       "using": "Using…",
       "useError": "Could not use the item. Please try again."
     }
@@ -751,6 +758,10 @@
     "newTemplate": "New template",
     "namePlaceholder": "Potion of Healing",
     "effectFormula": "Effect formula",
+    "useEffect": "Use effect",
+    "noUseEffect": "No automatic effect",
+    "healingEffect": "Healing",
+    "keepExistingEffect": "Keep existing configured effect",
     "defaultQuantity": "Default quantity",
     "icon": "Icon",
     "descriptionPlaceholder": "Restores HP",

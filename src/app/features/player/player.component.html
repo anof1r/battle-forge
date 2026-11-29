@@ -930,6 +930,7 @@
 
       @if (
         inventoryState().mode === 'use' &&
+        !isHealingItem(inventoryState().selected) &&
         inventoryState().selected?.isStackable &&
         (inventoryState().selected?.quantity ?? 0) > 1
       ) {
@@ -946,6 +947,40 @@
         </div>
       }
 
+      @if (inventoryState().mode === 'use' && isHealingItem(inventoryState().selected)) {
+        <div class="item-effect-inputs">
+          @if (inventoryState().selected?.effectFormula) {
+            <p class="item-effect-inputs__formula">
+              {{ 'player.items.effectFormula' | transloco }}:
+              <strong>{{ inventoryState().selected?.effectFormula }}</strong>
+            </p>
+          }
+          <label>
+            <span>{{ 'player.items.effectTarget' | transloco }}</span>
+            <select
+              [value]="inventoryState().effectTargetId"
+              (change)="onItemEffectTargetChange($event)"
+            >
+              @for (target of healingTargets(); track target.id) {
+                <option [value]="target.id">
+                  {{ target.name }} ({{ target.currentHp }} / {{ target.maxHp }} HP)
+                </option>
+              }
+            </select>
+          </label>
+          <label>
+            <span>{{ 'player.items.effectRoll' | transloco }}</span>
+            <input
+              type="number"
+              min="1"
+              step="1"
+              [value]="inventoryState().effectRoll || ''"
+              (input)="onItemEffectRollInput($event)"
+            />
+          </label>
+        </div>
+      }
+
       @if (inventoryState().error) {
         <p class="item-use-error" role="alert">{{ inventoryState().error }}</p>
       }
@@ -956,7 +991,13 @@
             [disabled]="inventoryState().pending"
             (click)="confirmAndUseItem()"
           >
-            {{ (inventoryState().pending ? 'player.items.using' : 'common.apply') | transloco }}
+            {{
+              (inventoryState().pending
+                ? 'player.items.using'
+                : isHealingItem(inventoryState().selected)
+                  ? 'player.items.applyEffect'
+                  : 'common.apply') | transloco
+            }}
           </button>
         }
         <button class="modal-btn modal-btn--cancel" (click)="closeUseModal()">
@@ -985,8 +1026,13 @@
       {{ confirmation.itemName }}
     </h3>
     <div id="item-confirmation-result" class="spell-confirmation__result">
-      <span>{{ 'player.items.quantityUsed' | transloco }}</span>
-      <strong>{{ confirmation.quantity }}</strong>
+      @if (confirmation.effectResult; as result) {
+        <span>{{ 'player.items.effectApplied' | transloco }}</span>
+        <strong>{{ result.targetName }}: +{{ result.amount }} HP</strong>
+      } @else {
+        <span>{{ 'player.items.quantityUsed' | transloco }}</span>
+        <strong>{{ confirmation.quantity }}</strong>
+      }
     </div>
     <button
       type="button"

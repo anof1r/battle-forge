@@ -1,3 +1,5 @@
+import { GameEffectDefinition } from './game-effect.model';
+
 export type ResourceRecovery = 'short-rest' | 'long-rest' | 'manual';
 
 export type ResourceSpendMode = 'fixed' | 'variable';
@@ -27,6 +29,7 @@ export interface CharacterResource {
   linkedSpellId?: string;
   maintenance?: CharacterResourceMaintenance;
   activeEffect?: CharacterResourceEffect;
+  effects?: GameEffectDefinition[];
   current: number;
   max: number;
   recovery: ResourceRecovery;

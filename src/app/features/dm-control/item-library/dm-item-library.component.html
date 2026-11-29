@@ -68,6 +68,16 @@
             />
           </label>
           <label>
+            <span>{{ 'itemLibrary.useEffect' | transloco }}</span>
+            <select [value]="itemUseEffect()" (change)="setItemUseEffect($event)">
+              <option value="none">{{ 'itemLibrary.noUseEffect' | transloco }}</option>
+              <option value="healing">{{ 'itemLibrary.healingEffect' | transloco }}</option>
+              @if (itemUseEffect() === 'other') {
+                <option value="other">{{ 'itemLibrary.keepExistingEffect' | transloco }}</option>
+              }
+            </select>
+          </label>
+          <label>
             <span>{{ 'itemLibrary.defaultQuantity' | transloco }}</span>
             <input
               type="number"

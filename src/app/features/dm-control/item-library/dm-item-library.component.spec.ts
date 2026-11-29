@@ -24,6 +24,7 @@ describe('DmItemLibraryComponent', () => {
     name: 'Зелье лечения',
     description: 'Восстанавливает HP',
     effectFormula: '2d4+2',
+    effects: [{ kind: 'healing', target: 'selected' }],
     defaultQuantity: 4,
     rarity: 'uncommon',
     isStackable: true,
@@ -94,6 +95,23 @@ describe('DmItemLibraryComponent', () => {
     expect(component.feedback()).toBe('Предмет сохранён в библиотеку.');
   });
 
+  it('saves a reusable healing effect with the item template', async () => {
+    component.itemName.set('Healing potion');
+    component.itemEffectFormula.set('2d4 + 2');
+    component.itemUseEffect.set('healing');
+
+    component.saveItem();
+
+    await vi.waitFor(() =>
+      expect(library.saveItem).toHaveBeenCalledWith(
+        expect.objectContaining({
+          effects: [{ kind: 'healing', target: 'selected' }],
+          effectFormula: '2d4 + 2',
+        }),
+      ),
+    );
+  });
+
   it('uses the template defaults and gives all saved metadata to the player', async () => {
     component.selectedPlayerId.set('player_aria');
     component.selectedTemplateId.set(potion.id);
@@ -108,6 +126,7 @@ describe('DmItemLibraryComponent', () => {
         description: potion.description,
         rarity: potion.rarity,
         effectFormula: potion.effectFormula,
+        effects: potion.effects,
         isStackable: true,
         isConsumable: true,
         icon: potion.icon,

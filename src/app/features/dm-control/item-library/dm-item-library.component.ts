@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { ITEM_RARITY, ItemRarity } from '../../../core/constants/item-rarity.constants';
 import { ItemTemplate } from '../../../core/models';
+import { GameEffectDefinition } from '../../../core/models/game-effect.model';
 import { BattleService } from '../../../core/services/battle.service';
 import { InventoryService } from '../../../core/services/inventory.service';
 import { ItemLibraryService } from './item-library.service';
@@ -31,6 +32,8 @@ export class DmItemLibraryComponent {
   readonly itemName = signal('');
   readonly itemDescription = signal('');
   readonly itemEffectFormula = signal('');
+  readonly itemUseEffect = signal<'none' | 'healing' | 'other'>('none');
+  private readonly preservedUseEffects = signal<GameEffectDefinition[]>([]);
   readonly itemDefaultQuantity = signal(1);
   readonly itemRarity = signal<ItemRarity>(ITEM_RARITY.COMMON);
   readonly itemIcon = signal('');
@@ -63,6 +66,13 @@ export class DmItemLibraryComponent {
 
   setEffectFormula(event: Event): void {
     this.itemEffectFormula.set((event.target as HTMLInputElement).value);
+  }
+
+  setItemUseEffect(event: Event): void {
+    const value = (event.target as HTMLSelectElement).value;
+    this.itemUseEffect.set(
+      value === 'healing' ? 'healing' : value === 'other' ? 'other' : 'none',
+    );
   }
 
   setIcon(event: Event): void {
@@ -112,6 +122,11 @@ export class DmItemLibraryComponent {
         name: this.itemName().trim(),
         description: this.itemDescription().trim(),
         effectFormula: this.itemEffectFormula().trim(),
+        effects: this.itemUseEffect() === 'healing'
+          ? [{ kind: 'healing', target: 'selected' }]
+          : this.itemUseEffect() === 'other'
+            ? this.preservedUseEffects()
+            : [],
         defaultQuantity: this.itemDefaultQuantity(),
         rarity: this.itemRarity(),
         isStackable: this.itemStackable(),
@@ -138,6 +153,14 @@ export class DmItemLibraryComponent {
     this.itemName.set(item.name);
     this.itemDescription.set(item.description);
     this.itemEffectFormula.set(item.effectFormula);
+    this.preservedUseEffects.set(item.effects ?? []);
+    this.itemUseEffect.set(
+      item.effects?.some((effect) => effect.kind === 'healing')
+        ? 'healing'
+        : item.effects?.length
+          ? 'other'
+          : 'none',
+    );
     this.itemDefaultQuantity.set(item.defaultQuantity);
     this.itemRarity.set(item.rarity);
     this.itemIcon.set(item.icon);
@@ -176,6 +199,7 @@ export class DmItemLibraryComponent {
         description: template.description,
         rarity: template.rarity,
         effectFormula: template.effectFormula,
+        effects: template.effects ?? [],
         isStackable: template.isStackable,
         isConsumable: template.isConsumable,
         icon: template.icon,
@@ -200,6 +224,8 @@ export class DmItemLibraryComponent {
     this.itemName.set('');
     this.itemDescription.set('');
     this.itemEffectFormula.set('');
+    this.itemUseEffect.set('none');
+    this.preservedUseEffects.set([]);
     this.itemDefaultQuantity.set(1);
     this.itemRarity.set(ITEM_RARITY.COMMON);
     this.itemIcon.set('');

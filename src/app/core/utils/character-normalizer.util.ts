@@ -20,6 +20,7 @@ import { CHARACTER_STAT_KEYS } from '../constants/character-skill.constants';
 import { formatWeaponDamageFormula } from './weapon-formula.util';
 import { getAutomaticSpellSlots } from './spell-slot-progression.util';
 import { getCharacterProficiencyBonus } from './weapon-attack.util';
+import { normalizeGameEffects } from '../models/game-effect.model';
 
 const RECOVERY_TYPES: readonly ResourceRecovery[] = ['short-rest', 'long-rest', 'manual'];
 const EFFECT_DURATIONS: readonly ResourceEffectDuration[] = [
@@ -143,6 +144,7 @@ export function normalizeCharacterResources(value: unknown): CharacterResource[]
       : RECOVERY_TYPES.includes(candidate.recovery as ResourceRecovery)
       ? (candidate.recovery as ResourceRecovery)
       : 'manual';
+    const effects = normalizeGameEffects(candidate.effects);
     result.push({
       id,
       name,
@@ -157,6 +159,7 @@ export function normalizeCharacterResources(value: unknown): CharacterResource[]
       ...(linkedSpellId ? { linkedSpellId } : {}),
       ...(maintenance ? { maintenance } : {}),
       ...(activeEffect ? { activeEffect } : {}),
+      ...(effects.length > 0 ? { effects } : {}),
       max,
       current: isUnlimited ? 0 : Math.min(max, finiteInteger(candidate.current, max)),
       recovery,

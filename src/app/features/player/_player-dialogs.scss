@@ -294,6 +294,33 @@
   color: var(--bf-danger-bright);
   margin-bottom: var(--bf-space-4);
 }
+
+.item-effect-inputs {
+  display: grid;
+  gap: var(--bf-space-3);
+  margin: var(--bf-space-4) 0;
+
+  label {
+    display: grid;
+    gap: var(--bf-space-1);
+    color: var(--bf-text-secondary);
+  }
+
+  input,
+  select {
+    width: 100%;
+  }
+}
+
+.item-effect-inputs__formula {
+  margin: 0;
+  color: var(--bf-text-muted);
+
+  strong {
+    color: var(--bf-gold-bright);
+    font-family: var(--bf-font-display);
+  }
+}
 .modal-btn:disabled {
   opacity: 0.6;
   cursor: wait;

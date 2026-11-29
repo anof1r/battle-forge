@@ -1,0 +1,30 @@
+import { STATUS_EFFECT_TYPE, StatusEffectType } from '../constants/status-effect.constants';
+
+export type GameEffectTarget = 'self' | 'selected';
+
+export type GameEffectDefinition =
+  | { kind: 'healing'; target: GameEffectTarget }
+  | { kind: 'damage'; target: GameEffectTarget; damageType?: string }
+  | { kind: 'status'; target: GameEffectTarget; status: StatusEffectType; durationRounds?: number };
+
+export function normalizeGameEffects(value: unknown): GameEffectDefinition[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter((effect): effect is GameEffectDefinition => {
+    if (!effect || typeof effect !== 'object') return false;
+    const candidate = effect as Record<string, unknown>;
+    if (candidate['target'] !== 'self' && candidate['target'] !== 'selected') return false;
+    if (candidate['kind'] === 'healing') return true;
+    if (candidate['kind'] === 'damage') {
+      return candidate['damageType'] === undefined || typeof candidate['damageType'] === 'string';
+    }
+    if (candidate['kind'] !== 'status') return false;
+    const validStatus = Object.values(STATUS_EFFECT_TYPE).includes(
+      candidate['status'] as StatusEffectType,
+    );
+    const duration = candidate['durationRounds'];
+    return validStatus && (
+      duration === undefined ||
+      (typeof duration === 'number' && Number.isSafeInteger(duration) && duration > 0)
+    );
+  });
+}
