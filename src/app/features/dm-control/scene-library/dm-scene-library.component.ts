@@ -11,10 +11,10 @@ import {
   signal,
 } from '@angular/core';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { BattleService } from '../../../core/services/battle.service';
-import { LoggerService } from '../../../core/services/logger.service';
-import { SceneLibraryService } from './scene-library.service';
-import { EnemyActionLibraryService } from './enemy-action-library.service';
+import { BattleService } from '../../../core/services/battle/battle.service';
+import { LoggerService } from '../../../core/services/logger/logger.service';
+import { SceneLibraryService } from './services/scene-library/scene-library.service';
+import { EnemyActionLibraryService } from './services/enemy-action-library/enemy-action-library.service';
 import {
   CreatureTemplate,
   EnemyAbility,

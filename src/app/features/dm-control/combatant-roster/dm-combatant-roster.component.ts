@@ -7,8 +7,8 @@ import {
   DeathSaveResult,
 } from '../../../core/constants/combatant.constants';
 import { Combatant } from '../../../core/models/combatant.model';
-import { BattleService } from '../../../core/services/battle.service';
-import { LoggerService } from '../../../core/services/logger.service';
+import { BattleService } from '../../../core/services/battle/battle.service';
+import { LoggerService } from '../../../core/services/logger/logger.service';
 
 @Component({
   selector: 'app-dm-combatant-roster',

@@ -3,10 +3,10 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { COMBATANT_STATUS, COMBATANT_TYPE } from '../../../core/constants/combatant.constants';
 import { ItemTemplate } from '../../../core/models';
-import { BattleService } from '../../../core/services/battle.service';
-import { InventoryService } from '../../../core/services/inventory.service';
-import { ItemLibraryService } from './item-library.service';
-import { LoggerService } from '../../../core/services/logger.service';
+import { BattleService } from '../../../core/services/battle/battle.service';
+import { InventoryService } from '../../../core/services/inventory/inventory.service';
+import { ItemLibraryService } from './services/item-library/item-library.service';
+import { LoggerService } from '../../../core/services/logger/logger.service';
 import { DmItemLibraryComponent } from './dm-item-library.component';
 
 describe('DmItemLibraryComponent', () => {

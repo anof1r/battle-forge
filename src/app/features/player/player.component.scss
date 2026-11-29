@@ -153,6 +153,12 @@
   font-size: 1.15rem;
   font-weight: 700;
 }
+.player__vitality-modifier {
+  color: var(--bf-gold);
+  font-size: 0.65rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
 .player__vitality-value--hp {
   color: var(--bf-success-bright);
 }

@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { DatePipe } from '@angular/common';
-import { BattleService } from '../../../core/services/battle.service';
+import { BattleService } from '../../../core/services/battle/battle.service';
 
 @Component({
   selector: 'app-dm-battle-history',

@@ -3,9 +3,9 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ParsedCharacter } from '../../../core/models/character.model';
 import { Combatant } from '../../../core/models/combatant.model';
-import { BattleService } from '../../../core/services/battle.service';
-import { CharacterService } from '../../../core/services/character.service';
-import { LoggerService } from '../../../core/services/logger.service';
+import { BattleService } from '../../../core/services/battle/battle.service';
+import { CharacterService } from '../../../core/services/character/character.service';
+import { LoggerService } from '../../../core/services/logger/logger.service';
 import { DmCharacterResourcesComponent } from './dm-character-resources.component';
 
 describe('DmCharacterResourcesComponent', () => {
@@ -196,6 +196,41 @@ describe('DmCharacterResourcesComponent', () => {
     await vi.waitFor(() => expect(characters.upsertResource).toHaveBeenCalledWith(
       'Aria',
       expect.objectContaining({ maintenance: { enabled: true, cost: 2 } }),
+    ));
+  });
+
+  it('saves a temporary armor class modifier on a timed resource', async () => {
+    component.selectedPlayerId.set('player_Aria');
+    component.resourceName.set('Rage');
+    component.resourceActivatesEffect.set(true);
+    component.resourceEffectDuration.set('until-next-turn-end');
+    component.resourceModifierStat.set('armorClass');
+    component.resourceModifierValue.set(2);
+
+    component.saveResource();
+
+    await vi.waitFor(() => expect(characters.upsertResource).toHaveBeenCalledWith(
+      'Aria',
+      expect.objectContaining({
+        effects: [{ kind: 'modifier', target: 'self', stat: 'armorClass', value: 2 }],
+      }),
+    ));
+  });
+
+  it('keeps base resource effects while adding a temporary stat modifier', async () => {
+    component.selectedPlayerId.set('player_Aria');
+    component.resourceName.set('Rage');
+    component.resourceActivatesEffect.set(true);
+    component.resourceModifierStat.set('speed');
+    component.resourceModifierValue.set(10);
+
+    component.saveResource();
+
+    await vi.waitFor(() => expect(characters.upsertResource).toHaveBeenCalledWith(
+      'Aria',
+      expect.objectContaining({
+        effects: [{ kind: 'modifier', target: 'self', stat: 'speed', value: 10 }],
+      }),
     ));
   });
 

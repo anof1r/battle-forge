@@ -8,12 +8,12 @@ import { ParsedCharacter } from '../../core/models/character.model';
 import { LANGUAGE_STORAGE_KEY } from '../../core/i18n/i18n.constants';
 import { Combatant, SpellData } from '../../core/models/combatant.model';
 import { InventoryItem } from '../../core/models/inventory-item.model';
-import { BattleService } from '../../core/services/battle.service';
-import { CharacterService } from '../../core/services/character.service';
-import { CharacterParserService } from '../../core/services/characterParser.service';
-import { InventoryService } from '../../core/services/inventory.service';
-import { LoggerService } from '../../core/services/logger.service';
-import { DisplaySettingsService } from '../../core/services/display-settings.service';
+import { BattleService } from '../../core/services/battle/battle.service';
+import { CharacterService } from '../../core/services/character/character.service';
+import { CharacterParserService } from '../../core/services/characterParser/characterParser.service';
+import { InventoryService } from '../../core/services/inventory/inventory.service';
+import { LoggerService } from '../../core/services/logger/logger.service';
+import { DisplaySettingsService } from '../../core/services/display-settings/display-settings.service';
 import { PlayerComponent } from './player.component';
 
 describe('PlayerComponent', () => {
@@ -199,6 +199,26 @@ describe('PlayerComponent', () => {
     expect(fixture.nativeElement.querySelector('.bf-build-signature')).toHaveTextContent(
       'ver 0.0.1 alpha by anof1r',
     );
+  });
+
+  it('shows the active resource bonus beside the modified character stat', () => {
+    component.session.update((state) => ({ ...state, loggedIn: true }));
+    component.character.set(character({ ac: 15 }));
+    battle.sortedCombatants.set([{
+      ...ally,
+      activeEffects: [{
+        id: 'rage',
+        type: 'resource-active',
+        appliedAt: 1,
+        customLabel: 'Rage',
+        statModifiers: [{ stat: 'armorClass', value: 2 }],
+      }],
+    }]);
+
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('[data-stat-modifier="armorClass"]'))
+      .toHaveTextContent('+2 · Rage');
   });
 
   it('rejects an empty login without calling the character service', () => {
@@ -1249,6 +1269,7 @@ describe('PlayerComponent', () => {
             shortRestRestore: 1,
             maintenance: { enabled: true, cost: 1 },
             activeEffect: { icon: '🔥', duration: 'until-next-turn-end' },
+            effects: [{ kind: 'modifier', target: 'self', stat: 'armorClass', value: 2 }],
           },
         ],
       }),
@@ -1267,6 +1288,7 @@ describe('PlayerComponent', () => {
           trigger: 'turn-end',
           durationTriggers: 2,
           durationLabel: 'до конца следующего хода',
+          statModifiers: [{ stat: 'armorClass', value: 2 }],
         }),
       ),
     );
@@ -1282,11 +1304,14 @@ describe('PlayerComponent', () => {
             appliedAt: 1,
             resourceId: 'rage',
             remainingTriggers: 1,
+            statModifiers: [{ stat: 'armorClass', value: 2 }],
           },
         ],
       },
     ]);
     component.extendResourceEffect('rage');
+    expect(component.character()?.ac).toBe(13);
+    expect(component.effectiveArmorClass()).toBe(15);
 
     await vi.waitFor(() =>
       expect(battle.refreshStatusEffect).toHaveBeenCalledWith(
@@ -1380,6 +1405,27 @@ describe('PlayerComponent', () => {
         expect.any(String),
       ),
     );
+  });
+
+  it('does not prompt to maintain a resource whose active effect has ended', () => {
+    battle.sortedCombatants.set([{ ...ally, activeEffects: [] }]);
+    battle.currentCombatant.set(ally);
+    component.character.set(character({
+      resources: [{
+        id: 'rage',
+        name: 'Rage',
+        current: 0,
+        max: 2,
+        recovery: 'long-rest',
+        maintenance: { enabled: true, cost: 0 },
+        activeEffect: { duration: 'until-next-turn-end' },
+      }],
+    }));
+
+    fixture.detectChanges();
+
+    expect(component.maintenancePrompt()).toBeNull();
+    expect(fixture.nativeElement.querySelector('#resource-maintenance-title')).toBeNull();
   });
 
   it('visually disables a depleted finite resource', () => {

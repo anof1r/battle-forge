@@ -3,10 +3,10 @@ import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { ITEM_RARITY, ItemRarity } from '../../../core/constants/item-rarity.constants';
 import { ItemTemplate } from '../../../core/models';
 import { GameEffectDefinition } from '../../../core/models/game-effect.model';
-import { BattleService } from '../../../core/services/battle.service';
-import { InventoryService } from '../../../core/services/inventory.service';
-import { ItemLibraryService } from './item-library.service';
-import { LoggerService } from '../../../core/services/logger.service';
+import { BattleService } from '../../../core/services/battle/battle.service';
+import { InventoryService } from '../../../core/services/inventory/inventory.service';
+import { ItemLibraryService } from './services/item-library/item-library.service';
+import { LoggerService } from '../../../core/services/logger/logger.service';
 
 @Component({
   selector: 'app-dm-item-library',

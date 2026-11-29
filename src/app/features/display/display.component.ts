@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { UpperCasePipe } from '@angular/common';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { BattleService } from '../../core/services/battle.service';
+import { BattleService } from '../../core/services/battle/battle.service';
 import { HpBarComponent } from '../../shared/ui/hp-bar/hp-bar.component';
 import { EnemyIconComponent } from '../../shared/ui/enemy-icon/enemy-icon.component';
 import { AvatarComponent } from '../../shared/ui/avatar/avatar.component';
@@ -12,8 +12,8 @@ import { DEFAULT_ENEMY_TYPE } from '../../core/constants/enemy-generator.constan
 import { StatusEffectType } from '../../core/constants/status-effect.constants';
 import { Combatant } from '../../core/models/combatant.model';
 import { COMBATANT_STATUS, COMBATANT_TYPE } from '../../core/constants/combatant.constants';
-import { StoryPresentationService } from '../../core/services/story-presentation.service';
-import { DisplaySettingsService } from '../../core/services/display-settings.service';
+import { StoryPresentationService } from '../../core/services/story-presentation/story-presentation.service';
+import { DisplaySettingsService } from '../../core/services/display-settings/display-settings.service';
 
 @Component({
   selector: 'app-display',

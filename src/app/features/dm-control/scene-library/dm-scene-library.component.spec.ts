@@ -2,10 +2,10 @@ import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { CreatureTemplate, ScenePreset } from '../../../core/models';
-import { BattleService } from '../../../core/services/battle.service';
-import { LoggerService } from '../../../core/services/logger.service';
-import { SceneLibraryService } from './scene-library.service';
-import { EnemyActionLibraryService } from './enemy-action-library.service';
+import { BattleService } from '../../../core/services/battle/battle.service';
+import { LoggerService } from '../../../core/services/logger/logger.service';
+import { SceneLibraryService } from './services/scene-library/scene-library.service';
+import { EnemyActionLibraryService } from './services/enemy-action-library/enemy-action-library.service';
 import { DmSceneLibraryComponent } from './dm-scene-library.component';
 
 describe('DmSceneLibraryComponent', () => {

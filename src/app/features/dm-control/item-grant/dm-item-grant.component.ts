@@ -6,10 +6,10 @@ import {
 } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { KeyValuePipe } from '@angular/common';
-import { BattleService } from '../../../core/services/battle.service';
-import { InventoryService } from '../../../core/services/inventory.service';
-import { LoggerService } from '../../../core/services/logger.service';
-import { ItemLibraryService } from '../item-library/item-library.service';
+import { BattleService } from '../../../core/services/battle/battle.service';
+import { InventoryService } from '../../../core/services/inventory/inventory.service';
+import { LoggerService } from '../../../core/services/logger/logger.service';
+import { ItemLibraryService } from '../item-library/services/item-library/item-library.service';
 
 @Component({
   selector: 'app-dm-item-grant',

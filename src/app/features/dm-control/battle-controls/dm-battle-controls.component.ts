@@ -12,9 +12,9 @@ import {
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { BATTLE_STATUS } from '../../../core/constants/battle-status.constants';
 import { SceneTransitionMode } from '../../../core/models';
-import { BattleService } from '../../../core/services/battle.service';
-import { CharacterService } from '../../../core/services/character.service';
-import { LoggerService } from '../../../core/services/logger.service';
+import { BattleService } from '../../../core/services/battle/battle.service';
+import { CharacterService } from '../../../core/services/character/character.service';
+import { LoggerService } from '../../../core/services/logger/logger.service';
 
 @Component({
   selector: 'app-dm-battle-controls',

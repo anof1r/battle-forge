@@ -14,14 +14,14 @@ import {
   afterRenderEffect,
 } from '@angular/core';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { CharacterService } from '../../core/services/character.service';
-import { BattleService } from '../../core/services/battle.service';
-import { GameEffectService } from '../../core/services/game-effect.service';
-import { InventoryService } from '../../core/services/inventory.service';
-import { LoggerService } from '../../core/services/logger.service';
-import { DisplaySettingsService } from '../../core/services/display-settings.service';
+import { CharacterService } from '../../core/services/character/character.service';
+import { BattleService } from '../../core/services/battle/battle.service';
+import { GameEffectService } from './services/game-effect/game-effect.service';
+import { InventoryService } from '../../core/services/inventory/inventory.service';
+import { LoggerService } from '../../core/services/logger/logger.service';
+import { DisplaySettingsService } from '../../core/services/display-settings/display-settings.service';
 import { Subscription } from 'rxjs';
-import { CharacterParserService } from '../../core/services/characterParser.service';
+import { CharacterParserService } from '../../core/services/characterParser/characterParser.service';
 import { ParsedCharacter } from '../../core/models/character.model';
 import { CharacterResource } from '../../core/models/character-resource.model';
 import { LssCharacterSheet } from '../../core/models/lss-character.model';
@@ -198,6 +198,10 @@ export class PlayerComponent implements OnDestroy {
   });
 
   readonly playerActiveEffects = computed(() => this.playerCombatant()?.activeEffects ?? []);
+  readonly effectiveArmorClass = computed(() => this.modifiedStat(this.character()?.ac ?? 0, 'armorClass', this.playerActiveEffects()));
+  readonly effectiveSpeed = computed(() => this.modifiedStat(this.character()?.speed ?? 0, 'speed', this.playerActiveEffects()));
+  readonly armorClassModifierSummary = computed(() => this.statModifierSummary('armorClass', this.playerActiveEffects()));
+  readonly speedModifierSummary = computed(() => this.statModifierSummary('speed', this.playerActiveEffects()));
   readonly healingTargets = computed(() => {
     const character = this.character();
     const combatants = this.combatantsInTurnOrder()
@@ -247,11 +251,13 @@ export class PlayerComponent implements OnDestroy {
       this.inventoryState().confirmation ||
       this.spellState().confirmation
     ) return null;
-    return this.characterResources().find((resource) =>
-      resource.maintenance?.enabled === true &&
-      resource.activeEffect?.duration !== 'manual' &&
-      (this.activeResourceEffect(resource.id)?.remainingTriggers ?? 1) <= 1,
-    ) ?? null;
+    return this.characterResources().find((resource) => {
+      const effect = this.activeResourceEffect(resource.id);
+      return resource.maintenance?.enabled === true &&
+        resource.activeEffect?.duration !== 'manual' &&
+        effect !== null &&
+        (effect.remainingTriggers ?? 1) <= 1;
+    }) ?? null;
   });
 
   readonly selectedWeapon = computed(() => {
@@ -860,6 +866,11 @@ export class PlayerComponent implements OnDestroy {
       customIcon: resource.icon ?? resource.activeEffect.icon,
       source: resource.name,
       notes: resource.description,
+      statModifiers: (resource.effects ?? []).flatMap((effect) =>
+        effect.kind === 'modifier' && effect.target === 'self'
+          ? [{ stat: effect.stat, value: effect.value }]
+          : [],
+      ),
       ...(duration
         ? {
             trigger: STATUS_EFFECT_TRIGGER.TURN_END,
@@ -868,6 +879,42 @@ export class PlayerComponent implements OnDestroy {
           }
         : {}),
     });
+  }
+
+  combatantArmorClass(combatant: Combatant): number {
+    return this.modifiedStat(combatant.ac, 'armorClass', combatant.activeEffects ?? []);
+  }
+
+  combatantArmorClassModifier(combatant: Combatant): string | null {
+    return this.statModifierSummary('armorClass', combatant.activeEffects ?? []);
+  }
+
+  private statModifierSummary(
+    stat: 'armorClass' | 'speed',
+    effects: readonly ActiveStatusEffect[],
+  ): string | null {
+    const modifiers = effects.flatMap((effect) =>
+      (effect.statModifiers ?? [])
+        .filter((modifier) => modifier.stat === stat)
+        .map((modifier) => ({ modifier, source: effect.customLabel ?? effect.source ?? this.i18n.translate(`statusEffects.effects.${effect.type}.label`) })),
+    );
+    const total = modifiers.reduce((sum, entry) => sum + entry.modifier.value, 0);
+    if (total === 0) return null;
+    const sources = [...new Set(modifiers.map((entry) => entry.source))].join(', ');
+    return `${total > 0 ? '+' : ''}${total} · ${sources}`;
+  }
+
+  private modifiedStat(
+    base: number,
+    stat: 'armorClass' | 'speed',
+    effects: readonly ActiveStatusEffect[],
+  ): number {
+    return base + effects.reduce(
+      (total, effect) => total + (effect.statModifiers ?? [])
+        .filter((modifier) => modifier.stat === stat)
+        .reduce((sum, modifier) => sum + modifier.value, 0),
+      0,
+    );
   }
 
   private resourceEffectDuration(

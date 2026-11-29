@@ -2,7 +2,7 @@ import { CombatantStatus, CombatantType } from '../constants/combatant.constants
 import { StatusEffectTrigger, StatusEffectType } from '../constants/status-effect.constants';
 import { AvatarReference } from './avatar.model';
 import { EnemyAbility, EnemyAction } from './enemy.model';
-import { GameEffectDefinition } from './game-effect.model';
+import { GameEffectDefinition, GameEffectModifier } from './game-effect.model';
 
 export interface ActiveStatusEffect {
   id: string;
@@ -20,6 +20,7 @@ export interface ActiveStatusEffect {
   customLabel?: string;
   customIcon?: string;
   durationLabel?: string;
+  statModifiers?: GameEffectModifier[];
 }
 
 export interface StatusEffectOptions {
@@ -35,6 +36,7 @@ export interface StatusEffectOptions {
   customLabel?: string;
   customIcon?: string;
   durationLabel?: string;
+  statModifiers?: GameEffectModifier[];
 }
 
 export interface DeathSaves {

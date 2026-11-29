@@ -4,8 +4,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { COMBATANT_STATUS, COMBATANT_TYPE } from '../../../core/constants/combatant.constants';
 import { STATUS_EFFECT_TRIGGER } from '../../../core/constants/status-effect.constants';
 import { Combatant } from '../../../core/models/combatant.model';
-import { BattleService } from '../../../core/services/battle.service';
-import { LoggerService } from '../../../core/services/logger.service';
+import { BattleService } from '../../../core/services/battle/battle.service';
+import { LoggerService } from '../../../core/services/logger/logger.service';
 import { DmStatusEffectsComponent } from './dm-status-effects.component';
 
 describe('DmStatusEffectsComponent', () => {

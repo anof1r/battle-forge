@@ -14,13 +14,13 @@ import {
   CharacterSkillProficiency,
   CharacterStatKey,
 } from '../../../core/models/character-skill.model';
-import { BattleService } from '../../../core/services/battle.service';
+import { BattleService } from '../../../core/services/battle/battle.service';
 import {
   CharacterNameConflictError,
   CharacterService,
   InvalidCharacterNameError,
-} from '../../../core/services/character.service';
-import { LoggerService } from '../../../core/services/logger.service';
+} from '../../../core/services/character/character.service';
+import { LoggerService } from '../../../core/services/logger/logger.service';
 import { getCharacterProficiencyBonus } from '../../../core/utils/weapon-attack.util';
 import { AvatarComponent } from '../../../shared/ui/avatar/avatar.component';
 

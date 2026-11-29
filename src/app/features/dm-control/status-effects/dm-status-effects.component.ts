@@ -16,8 +16,8 @@ import {
   StatusEffectTrigger,
   StatusEffectType,
 } from '../../../core/constants/status-effect.constants';
-import { BattleService } from '../../../core/services/battle.service';
-import { LoggerService } from '../../../core/services/logger.service';
+import { BattleService } from '../../../core/services/battle/battle.service';
+import { LoggerService } from '../../../core/services/logger/logger.service';
 
 @Component({
   selector: 'app-dm-status-effects',

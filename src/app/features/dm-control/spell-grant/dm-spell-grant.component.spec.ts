@@ -1,9 +1,9 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { BattleService } from '../../../core/services/battle.service';
-import { CharacterService } from '../../../core/services/character.service';
-import { LoggerService } from '../../../core/services/logger.service';
+import { BattleService } from '../../../core/services/battle/battle.service';
+import { CharacterService } from '../../../core/services/character/character.service';
+import { LoggerService } from '../../../core/services/logger/logger.service';
 import { DmSpellGrantComponent } from './dm-spell-grant.component';
 
 describe('DmSpellGrantComponent', () => {

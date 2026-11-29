@@ -8,9 +8,9 @@ import {
 } from '@angular/core';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { renderStoryMarkdown, storySectionIdFromFileName } from '../../../core/utils';
-import { LoggerService } from '../../../core/services/logger.service';
-import { StoryPresentationService } from '../../../core/services/story-presentation.service';
-import { StoryScriptService } from './story-script.service';
+import { LoggerService } from '../../../core/services/logger/logger.service';
+import { StoryPresentationService } from '../../../core/services/story-presentation/story-presentation.service';
+import { StoryScriptService } from './services/story-script/story-script.service';
 
 @Component({
   selector: 'app-dm-story',

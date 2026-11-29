@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
 import { AvatarReference } from '../../../core/models/avatar.model';
-import { buildAvatarUrl } from '../../../core/services/avatar.service';
+import { buildAvatarUrl } from '../../../core/services/avatar/avatar.service';
 
 @Component({
   selector: 'bf-avatar',

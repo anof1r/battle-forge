@@ -1,11 +1,11 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { AvatarService } from '../../../core/services/avatar.service';
-import { BattleService } from '../../../core/services/battle.service';
-import { CharacterService } from '../../../core/services/character.service';
-import { LoggerService } from '../../../core/services/logger.service';
-import { SceneLibraryService } from '../scene-library/scene-library.service';
+import { AvatarService } from '../../../core/services/avatar/avatar.service';
+import { BattleService } from '../../../core/services/battle/battle.service';
+import { CharacterService } from '../../../core/services/character/character.service';
+import { LoggerService } from '../../../core/services/logger/logger.service';
+import { SceneLibraryService } from '../scene-library/services/scene-library/scene-library.service';
 import { DmPortraitsComponent } from './dm-portraits.component';
 
 describe('DmPortraitsComponent', () => {

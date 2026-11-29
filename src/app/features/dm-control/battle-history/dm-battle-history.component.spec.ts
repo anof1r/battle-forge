@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
-import { BattleService } from '../../../core/services/battle.service';
+import { BattleService } from '../../../core/services/battle/battle.service';
 import { DmBattleHistoryComponent } from './dm-battle-history.component';
 
 describe('DmBattleHistoryComponent', () => {

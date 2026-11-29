@@ -12,8 +12,8 @@ import {
 } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { BATTLE_STATUS } from '../../core/constants/battle-status.constants';
-import { BattleService } from '../../core/services/battle.service';
-import { StoryPresentationService } from '../../core/services/story-presentation.service';
+import { BattleService } from '../../core/services/battle/battle.service';
+import { StoryPresentationService } from '../../core/services/story-presentation/story-presentation.service';
 import { DmCharacterResourcesComponent } from './character-resources/dm-character-resources.component';
 import { DmCharacterEditorComponent } from './character-editor/dm-character-editor.component';
 import { DmItemGrantComponent } from './item-grant/dm-item-grant.component';
@@ -26,8 +26,8 @@ import { DmStoryComponent } from './story/dm-story.component';
 import { DmBattleWorkspaceComponent } from './battle-workspace/dm-battle-workspace.component';
 import { DmWorkspacePanel } from './dm-control.model';
 import { LanguageSwitcherComponent } from '../../shared/ui/language-switcher/language-switcher.component';
-import { DisplaySettingsService } from '../../core/services/display-settings.service';
-import { LoggerService } from '../../core/services/logger.service';
+import { DisplaySettingsService } from '../../core/services/display-settings/display-settings.service';
+import { LoggerService } from '../../core/services/logger/logger.service';
 import { DisplayVisibilitySetting } from '../../core/models/display-settings.model';
 
 @Component({

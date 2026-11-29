@@ -14,7 +14,7 @@ import {
 } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { COMBATANT_STATUS, COMBATANT_TYPE } from '../../../core/constants/combatant.constants';
-import { BattleService } from '../../../core/services/battle.service';
+import { BattleService } from '../../../core/services/battle/battle.service';
 import { StatusEffectListComponent } from '../../../shared/ui/status-effect-list/status-effect-list.component';
 import { CombatantLifeStateComponent } from '../../../shared/ui/combatant-life-state/combatant-life-state.component';
 import { DmBattleControlsComponent } from '../battle-controls/dm-battle-controls.component';

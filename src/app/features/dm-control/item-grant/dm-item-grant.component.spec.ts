@@ -2,10 +2,10 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ITEM_RARITY } from '../../../core/constants/item-rarity.constants';
-import { BattleService } from '../../../core/services/battle.service';
-import { InventoryService } from '../../../core/services/inventory.service';
-import { LoggerService } from '../../../core/services/logger.service';
-import { ItemLibraryService } from '../item-library/item-library.service';
+import { BattleService } from '../../../core/services/battle/battle.service';
+import { InventoryService } from '../../../core/services/inventory/inventory.service';
+import { LoggerService } from '../../../core/services/logger/logger.service';
+import { ItemLibraryService } from '../item-library/services/item-library/item-library.service';
 import { DmItemGrantComponent } from './dm-item-grant.component';
 
 describe('DmItemGrantComponent', () => {

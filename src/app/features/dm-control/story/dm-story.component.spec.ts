@@ -2,9 +2,9 @@ import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { StorySlide } from '../../../core/models/story-presentation.model';
-import { LoggerService } from '../../../core/services/logger.service';
-import { StoryPresentationService } from '../../../core/services/story-presentation.service';
-import { StoryScriptService } from './story-script.service';
+import { LoggerService } from '../../../core/services/logger/logger.service';
+import { StoryPresentationService } from '../../../core/services/story-presentation/story-presentation.service';
+import { StoryScriptService } from './services/story-script/story-script.service';
 import { DmStoryComponent } from './dm-story.component';
 
 describe('DmStoryComponent', () => {

@@ -3,9 +3,9 @@ import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { BATTLE_STATUS } from '../../../core/constants/battle-status.constants';
 import { COMBATANT_STATUS, COMBATANT_TYPE } from '../../../core/constants/combatant.constants';
-import { BattleService } from '../../../core/services/battle.service';
-import { CharacterService } from '../../../core/services/character.service';
-import { LoggerService } from '../../../core/services/logger.service';
+import { BattleService } from '../../../core/services/battle/battle.service';
+import { CharacterService } from '../../../core/services/character/character.service';
+import { LoggerService } from '../../../core/services/logger/logger.service';
 import { DmBattleControlsComponent } from './dm-battle-controls.component';
 
 describe('DmBattleControlsComponent', () => {

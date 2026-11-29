@@ -4,12 +4,12 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { BATTLE_STATUS, BattleStatus } from '../../core/constants/battle-status.constants';
 import { COMBATANT_STATUS, COMBATANT_TYPE } from '../../core/constants/combatant.constants';
 import { Combatant } from '../../core/models/combatant.model';
-import { BattleService } from '../../core/services/battle.service';
+import { BattleService } from '../../core/services/battle/battle.service';
 import { StorySlide } from '../../core/models/story-presentation.model';
-import { StoryPresentationService } from '../../core/services/story-presentation.service';
+import { StoryPresentationService } from '../../core/services/story-presentation/story-presentation.service';
 import { TranslocoService } from '@jsverse/transloco';
 import { DisplayComponent } from './display.component';
-import { DisplaySettingsService } from '../../core/services/display-settings.service';
+import { DisplaySettingsService } from '../../core/services/display-settings/display-settings.service';
 
 describe('DisplayComponent', () => {
   const enemy: Combatant = {

@@ -21,13 +21,13 @@ import {
   SpellData,
   SpellTemplate,
 } from '../../../core/models';
-import { BattleService } from '../../../core/services/battle.service';
-import { CharacterService } from '../../../core/services/character.service';
-import { EnemyActionLibraryService } from '../scene-library/enemy-action-library.service';
-import { LoggerService } from '../../../core/services/logger.service';
-import { Open5eService } from './open5e.service';
-import { SceneLibraryService } from '../scene-library/scene-library.service';
-import { SpellLibraryService } from './spell-library.service';
+import { BattleService } from '../../../core/services/battle/battle.service';
+import { CharacterService } from '../../../core/services/character/character.service';
+import { EnemyActionLibraryService } from '../scene-library/services/enemy-action-library/enemy-action-library.service';
+import { LoggerService } from '../../../core/services/logger/logger.service';
+import { Open5eService } from './services/open5e/open5e.service';
+import { SceneLibraryService } from '../scene-library/services/scene-library/scene-library.service';
+import { SpellLibraryService } from './services/spell-library/spell-library.service';
 
 @Component({
   selector: 'app-dm-open5e-import',

@@ -299,6 +299,20 @@
 
               @if (resourceActivatesEffect()) {
                 <label>
+                  <span>{{ 'resourceManager.statModifier' | transloco }}</span>
+                  <select [value]="resourceModifierStat()" (change)="setResourceModifierStat($event)">
+                    <option value="none">{{ 'resourceManager.noModifier' | transloco }}</option>
+                    <option value="armorClass">{{ 'common.ac' | transloco }}</option>
+                    <option value="speed">{{ 'player.sheet.speed' | transloco }}</option>
+                  </select>
+                </label>
+                @if (resourceModifierStat() !== 'none') {
+                  <label>
+                    <span>{{ 'resourceManager.modifierValue' | transloco }}</span>
+                    <input type="number" step="1" [value]="resourceModifierValue()" (input)="setResourceModifierValue($event)" />
+                  </label>
+                }
+                <label>
                   <span>{{ 'open5e.fields.duration' | transloco }}</span>
                   <select [value]="resourceEffectDuration()" (change)="setEffectDuration($event)">
                     <option value="manual">{{ 'resourceManager.untilManual' | transloco }}</option>

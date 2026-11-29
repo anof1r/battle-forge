@@ -95,7 +95,10 @@
           </div>
           <div class="player__vitality-item">
             <span class="player__vitality-label">{{ 'common.ac' | transloco }}</span>
-            <span class="player__vitality-value">{{ char.ac }}</span>
+            <span class="player__vitality-value">{{ effectiveArmorClass() }}</span>
+            @if (armorClassModifierSummary(); as modifier) {
+              <small class="player__vitality-modifier" data-stat-modifier="armorClass">{{ modifier }}</small>
+            }
           </div>
           @if ((char.temporaryHp ?? 0) > 0) {
             <div class="player__vitality-item">
@@ -107,7 +110,10 @@
           }
           <div class="player__vitality-item">
             <span class="player__vitality-label">{{ 'player.sheet.speed' | transloco }}</span>
-            <span class="player__vitality-value">{{ char.speed }}</span>
+            <span class="player__vitality-value">{{ effectiveSpeed() }}</span>
+            @if (speedModifierSummary(); as modifier) {
+              <small class="player__vitality-modifier" data-stat-modifier="speed">{{ modifier }}</small>
+            }
           </div>
         </div>
       </div>
@@ -791,8 +797,11 @@
                     <div class="player__combatant-stats">
                       @if (combatant.type === COMBATANT_TYPE.PLAYER || showEnemyArmorClass()) {
                         <span class="player__combatant-ac"
-                          >{{ 'common.ac' | transloco }} {{ combatant.ac }}</span
+                          >{{ 'common.ac' | transloco }} {{ combatantArmorClass(combatant) }}</span
                         >
+                        @if (combatantArmorClassModifier(combatant); as modifier) {
+                          <small class="player__vitality-modifier">{{ modifier }}</small>
+                        }
                       }
                       <span
                         >{{ 'common.initiativeShort' | transloco }} {{ combatant.initiative }}</span

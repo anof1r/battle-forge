@@ -1,12 +1,12 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ParsedCharacter } from '../../../core/models/character.model';
-import { BattleService } from '../../../core/services/battle.service';
+import { BattleService } from '../../../core/services/battle/battle.service';
 import {
   CharacterNameConflictError,
   CharacterService,
-} from '../../../core/services/character.service';
-import { LoggerService } from '../../../core/services/logger.service';
+} from '../../../core/services/character/character.service';
+import { LoggerService } from '../../../core/services/logger/logger.service';
 import { DmCharacterEditorComponent } from './dm-character-editor.component';
 
 describe('DmCharacterEditorComponent', () => {

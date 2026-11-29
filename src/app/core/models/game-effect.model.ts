@@ -1,11 +1,17 @@
 import { STATUS_EFFECT_TYPE, StatusEffectType } from '../constants/status-effect.constants';
 
 export type GameEffectTarget = 'self' | 'selected';
+export type GameEffectStat = 'armorClass' | 'speed';
+export interface GameEffectModifier {
+  stat: GameEffectStat;
+  value: number;
+}
 
 export type GameEffectDefinition =
   | { kind: 'healing'; target: GameEffectTarget }
   | { kind: 'damage'; target: GameEffectTarget; damageType?: string }
-  | { kind: 'status'; target: GameEffectTarget; status: StatusEffectType; durationRounds?: number };
+  | { kind: 'status'; target: GameEffectTarget; status: StatusEffectType; durationRounds?: number }
+  | { kind: 'modifier'; target: GameEffectTarget; stat: GameEffectStat; value: number };
 
 export function normalizeGameEffects(value: unknown): GameEffectDefinition[] {
   if (!Array.isArray(value)) return [];
@@ -16,6 +22,11 @@ export function normalizeGameEffects(value: unknown): GameEffectDefinition[] {
     if (candidate['kind'] === 'healing') return true;
     if (candidate['kind'] === 'damage') {
       return candidate['damageType'] === undefined || typeof candidate['damageType'] === 'string';
+    }
+    if (candidate['kind'] === 'modifier') {
+      return (candidate['stat'] === 'armorClass' || candidate['stat'] === 'speed') &&
+        typeof candidate['value'] === 'number' && Number.isSafeInteger(candidate['value']) &&
+        candidate['value'] !== 0;
     }
     if (candidate['kind'] !== 'status') return false;
     const validStatus = Object.values(STATUS_EFFECT_TYPE).includes(

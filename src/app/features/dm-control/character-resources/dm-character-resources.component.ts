@@ -7,9 +7,10 @@ import {
   ResourceSpendMode,
 } from '../../../core/models/character-resource.model';
 import { ParsedCharacter } from '../../../core/models/character.model';
-import { BattleService } from '../../../core/services/battle.service';
-import { CharacterService } from '../../../core/services/character.service';
-import { LoggerService } from '../../../core/services/logger.service';
+import { GameEffectDefinition, GameEffectStat } from '../../../core/models/game-effect.model';
+import { BattleService } from '../../../core/services/battle/battle.service';
+import { CharacterService } from '../../../core/services/character/character.service';
+import { LoggerService } from '../../../core/services/logger/logger.service';
 import { CHARACTER_RESOURCE_PRESETS } from './dm-character-resources.constants';
 
 @Component({
@@ -58,6 +59,9 @@ export class DmCharacterResourcesComponent {
   readonly resourceEffectRounds = signal(1);
   readonly resourceMaintenanceEnabled = signal(false);
   readonly resourceMaintenanceCost = signal(0);
+  readonly resourceModifierStat = signal<GameEffectStat | 'none'>('none');
+  readonly resourceModifierValue = signal(0);
+  private preservedResourceEffects: GameEffectDefinition[] = [];
 
   readonly resourcePresets = CHARACTER_RESOURCE_PRESETS;
 
@@ -123,6 +127,10 @@ export class DmCharacterResourcesComponent {
         (!!resource.activeEffect && resource.activeEffect.duration !== 'manual'),
     );
     this.resourceMaintenanceCost.set(resource.maintenance?.cost ?? 0);
+    this.preservedResourceEffects = (resource.effects ?? []).filter((effect) => effect.kind !== 'modifier');
+    const modifier = (resource.effects ?? []).find((effect) => effect.kind === 'modifier');
+    this.resourceModifierStat.set(modifier?.kind === 'modifier' ? modifier.stat : 'none');
+    this.resourceModifierValue.set(modifier?.kind === 'modifier' ? modifier.value : 0);
     this.clearMessages();
   }
 
@@ -166,6 +174,9 @@ export class DmCharacterResourcesComponent {
                   : {}),
               },
             }
+          : {}),
+        ...(this.configuredResourceEffects().length
+          ? { effects: this.configuredResourceEffects() }
           : {}),
         ...(this.resourceActivatesEffect() &&
         this.resourceEffectDuration() !== 'manual'
@@ -230,6 +241,9 @@ export class DmCharacterResourcesComponent {
     this.resourceEffectRounds.set(1);
     this.resourceMaintenanceEnabled.set(false);
     this.resourceMaintenanceCost.set(0);
+    this.resourceModifierStat.set('none');
+    this.resourceModifierValue.set(0);
+    this.preservedResourceEffects = [];
   }
 
   setNumber(
@@ -261,6 +275,16 @@ export class DmCharacterResourcesComponent {
 
   setResourceName(event: Event): void {
     this.resourceName.set((event.target as HTMLInputElement).value);
+  }
+
+  setResourceModifierStat(event: Event): void {
+    const value = (event.target as HTMLSelectElement).value;
+    this.resourceModifierStat.set(value === 'armorClass' || value === 'speed' ? value : 'none');
+  }
+
+  setResourceModifierValue(event: Event): void {
+    const raw = Number((event.target as HTMLInputElement).value);
+    this.resourceModifierValue.set(Number.isFinite(raw) ? Math.trunc(raw) : 0);
   }
 
   setResourceIcon(event: Event): void {
@@ -389,6 +413,15 @@ export class DmCharacterResourcesComponent {
 
   private selectedPlayerName(): string | null {
     return this.players().find((player) => player.id === this.selectedPlayerId())?.playerName ?? null;
+  }
+
+  private configuredResourceEffects(): GameEffectDefinition[] {
+    return [
+      ...this.preservedResourceEffects,
+      ...(this.resourceActivatesEffect() && this.resourceModifierStat() !== 'none' && this.resourceModifierValue() !== 0
+        ? [{ kind: 'modifier' as const, target: 'self' as const, stat: this.resourceModifierStat() as GameEffectStat, value: this.resourceModifierValue() }]
+        : []),
+    ];
   }
 
   private async reloadCharacter(): Promise<void> {

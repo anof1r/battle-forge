@@ -10,16 +10,16 @@ import { DmStatusEffectsComponent } from './status-effects/dm-status-effects.com
 import { of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BATTLE_STATUS } from '../../core/constants/battle-status.constants';
-import { BattleService } from '../../core/services/battle.service';
-import { CharacterService } from '../../core/services/character.service';
-import { InventoryService } from '../../core/services/inventory.service';
-import { ItemLibraryService } from './item-library/item-library.service';
-import { LoggerService } from '../../core/services/logger.service';
-import { SceneLibraryService } from './scene-library/scene-library.service';
-import { StoryPresentationService } from '../../core/services/story-presentation.service';
-import { RealtimeDataService } from '../../core/services/realtime-data.service';
+import { BattleService } from '../../core/services/battle/battle.service';
+import { CharacterService } from '../../core/services/character/character.service';
+import { InventoryService } from '../../core/services/inventory/inventory.service';
+import { ItemLibraryService } from './item-library/services/item-library/item-library.service';
+import { LoggerService } from '../../core/services/logger/logger.service';
+import { SceneLibraryService } from './scene-library/services/scene-library/scene-library.service';
+import { StoryPresentationService } from '../../core/services/story-presentation/story-presentation.service';
+import { RealtimeDataService } from '../../core/services/realtime-data/realtime-data.service';
 import { DmControlComponent } from './dm-control.component';
-import { DisplaySettingsService } from '../../core/services/display-settings.service';
+import { DisplaySettingsService } from '../../core/services/display-settings/display-settings.service';
 
 describe('DmControlComponent', () => {
   let fixture: ComponentFixture<DmControlComponent>;
