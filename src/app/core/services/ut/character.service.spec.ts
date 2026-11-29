@@ -497,6 +497,7 @@ describe('CharacterService', () => {
       recovery: 'long-rest',
       shortRestRestore: 1,
       linkedSpellId: ' spell-rage ',
+      maintenance: { enabled: true, cost: 2 },
       activeEffect: { icon: ' 🔥 ', duration: 'until-next-turn-end' },
     });
 
@@ -513,6 +514,7 @@ describe('CharacterService', () => {
             recovery: 'long-rest',
             shortRestRestore: 1,
             linkedSpellId: 'spell-rage',
+            maintenance: { enabled: true, cost: 2 },
             activeEffect: { icon: '🔥', duration: 'until-next-turn-end' },
           },
           expect.objectContaining({ id: 'ki' }),

@@ -86,4 +86,22 @@ describe('DmStatusEffectsComponent', () => {
     );
     expect(component.removingEffectId()).toBeNull();
   });
+
+  it('provides common durations as choices instead of a manual trigger count', () => {
+    const fixture = TestBed.createComponent(DmStatusEffectsComponent);
+    fixture.detectChanges();
+    const duration = fixture.nativeElement.querySelector('#effect-duration');
+
+    expect(duration?.tagName).toBe('SELECT');
+    expect(Array.from(duration.options as HTMLOptionElement[]).map((option) => option.value)).toEqual([
+      '0', '1', '2', '3', '5',
+    ]);
+  });
+
+  it('selects a saving throw ability from the standard ability list', () => {
+    const fixture = TestBed.createComponent(DmStatusEffectsComponent);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('#effect-save-ability')?.tagName).toBe('SELECT');
+  });
 });

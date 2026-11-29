@@ -377,13 +377,13 @@ describe('DmControlComponent', () => {
     expect(TestBed.inject(BattleService).syncPlayersToBattle).toHaveBeenCalledOnce();
   });
 
-  it('composes existing and one-off reward tools in the rewards workspace', () => {
+  it('offers library items, resources and spell grants in the rewards workspace', () => {
     component.activePanel.set('rewards');
     fixture.detectChanges();
 
-    expect(fixture.nativeElement.querySelector('app-dm-character-resources')).toBeInTheDocument();
     expect(fixture.nativeElement.querySelector('app-dm-item-library')).toBeInTheDocument();
     expect(fixture.nativeElement.querySelector('app-dm-item-grant')).toBeInTheDocument();
+    expect(fixture.nativeElement.querySelector('app-dm-character-resources')).toBeInTheDocument();
     expect(fixture.nativeElement.querySelector('app-dm-spell-grant')).toBeInTheDocument();
   });
   it('opens only the selected reward tool', () => {
@@ -394,8 +394,6 @@ describe('DmControlComponent', () => {
     root.querySelector<HTMLButtonElement>('.dm-rewards-workspace [data-tool="grant"]')!.click();
     fixture.detectChanges();
     expect(root.querySelector('.dm-rewards-workspace app-dm-item-grant')).toBeVisible();
-    expect(
-      root.querySelector('.dm-rewards-workspace app-dm-character-resources'),
-    ).not.toBeVisible();
+    expect(root.querySelector('.dm-rewards-workspace app-dm-character-resources')).not.toBeVisible();
   });
 });

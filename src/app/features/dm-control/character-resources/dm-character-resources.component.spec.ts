@@ -165,7 +165,37 @@ describe('DmCharacterResourcesComponent', () => {
         recovery: 'long-rest',
         shortRestRestore: 1,
         activeEffect: { icon: '🔥', duration: 'until-next-turn-end' },
+        maintenance: { enabled: true, cost: 0 },
       }),
+    ));
+  });
+
+  it('offers a maintenance toggle and per-extension resource cost', async () => {
+    component.selectPlayer({ target: { value: 'player_Aria' } } as unknown as Event);
+    await vi.waitFor(() => expect(component.character()).toEqual(aria));
+    component.resourceActivatesEffect.set(true);
+    component.resourceEffectDuration.set('until-next-turn-end');
+    fixture.detectChanges();
+
+    const maintenance: HTMLInputElement = fixture.nativeElement.querySelector(
+      '[data-resource-maintenance] input',
+    );
+    expect(maintenance).toBeInTheDocument();
+    maintenance.click();
+    fixture.detectChanges();
+    const cost: HTMLInputElement = fixture.nativeElement.querySelector('[data-maintenance-cost]');
+    expect(cost).toBeInTheDocument();
+    cost.value = '2';
+    cost.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(component.resourceMaintenanceCost()).toBe(2);
+
+    component.resourceName.set('Rage');
+    component.saveResource();
+
+    await vi.waitFor(() => expect(characters.upsertResource).toHaveBeenCalledWith(
+      'Aria',
+      expect.objectContaining({ maintenance: { enabled: true, cost: 2 } }),
     ));
   });
 

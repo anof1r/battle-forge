@@ -824,6 +824,20 @@ app-dm-control {
     }
   }
 
+  .dm-effect-advanced {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--bf-space-2);
+
+    > summary {
+      grid-column: 1 / -1;
+      color: #c9a84c;
+      font-size: 0.72rem;
+      cursor: pointer;
+    }
+  }
+
   .dm-effect-error {
     color: #ef887c;
   }
@@ -1012,6 +1026,10 @@ app-dm-control {
     }
 
     .dm-effect-rules {
+      grid-template-columns: 1fr;
+    }
+
+    .dm-effect-advanced {
       grid-template-columns: 1fr;
     }
 

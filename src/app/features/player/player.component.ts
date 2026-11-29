@@ -107,8 +107,24 @@ export class PlayerComponent implements OnDestroy {
   readonly character = signal<ParsedCharacter | null>(null);
   private readonly itemConfirmationDialog =
     viewChild<ElementRef<HTMLDialogElement>>('itemConfirmationDialog');
+  private readonly maintenancePromptDialog =
+    viewChild<ElementRef<HTMLDialogElement>>('maintenancePromptDialog');
+  private lastMaintenancePromptKey = '';
   private readonly syncItemConfirmation = afterRenderEffect(() => {
     const dialog = this.itemConfirmationDialog()?.nativeElement;
+    if (dialog && !dialog.open) dialog.showModal();
+  });
+  private readonly syncMaintenancePrompt = afterRenderEffect(() => {
+    const resource = this.maintenancePrompt();
+    const dialog = this.maintenancePromptDialog()?.nativeElement;
+    if (!resource) {
+      this.lastMaintenancePromptKey = '';
+      if (dialog?.open) dialog.close();
+      return;
+    }
+    const key = `${resource.id}:${this.currentRound()}`;
+    if (this.lastMaintenancePromptKey === key) return;
+    this.lastMaintenancePromptKey = key;
     if (dialog && !dialog.open) dialog.showModal();
   });
 
@@ -179,6 +195,22 @@ export class PlayerComponent implements OnDestroy {
   });
 
   readonly playerActiveEffects = computed(() => this.playerCombatant()?.activeEffects ?? []);
+  readonly maintenancePrompt = computed(() => {
+    const player = this.playerCombatant();
+    if (
+      !player ||
+      this.currentCombatant()?.id !== player.id ||
+      this.resourceState().confirmation ||
+      this.resourceState().effectConfirmation ||
+      this.inventoryState().confirmation ||
+      this.spellState().confirmation
+    ) return null;
+    return this.characterResources().find((resource) =>
+      resource.maintenance?.enabled === true &&
+      resource.activeEffect?.duration !== 'manual' &&
+      (this.activeResourceEffect(resource.id)?.remainingTriggers ?? 1) <= 1,
+    ) ?? null;
+  });
 
   readonly selectedWeapon = computed(() => {
     const weapons = this.weapons();
@@ -621,13 +653,29 @@ export class PlayerComponent implements OnDestroy {
     return this.playerActiveEffects().find((effect) => effect.resourceId === resourceId) ?? null;
   }
 
+  canMaintainResource(resource: CharacterResource): boolean {
+    const cost = resource.maintenance?.enabled ? resource.maintenance.cost : 0;
+    return (
+      resource.maintenance?.enabled !== false &&
+      (resource.isUnlimited === true || resource.current >= cost)
+    );
+  }
+
   extendResourceEffect(resourceId: string): void {
     const version = this.sessionVersion;
     const combatant = this.playerCombatant();
     const resource = this.characterResources().find((candidate) => candidate.id === resourceId);
     const effect = this.activeResourceEffect(resourceId);
-    if (!combatant || !resource?.activeEffect || !effect || this.resourceState().updatingEffectId)
+    if (
+      !combatant ||
+      !resource?.activeEffect ||
+      !effect ||
+      !this.canMaintainResource(resource) ||
+      this.resourceState().updatingEffectId
+    )
       return;
+    const promptDialog = this.maintenancePromptDialog()?.nativeElement;
+    if (promptDialog?.open) promptDialog.close();
     const duration = this.resourceEffectDuration(resource);
     if (!duration) return;
     this.resourceState.update((state) => ({
@@ -635,9 +683,29 @@ export class PlayerComponent implements OnDestroy {
       updatingEffectId: resourceId,
       effectConfirmation: null,
     }));
-    this.battleService
-      .refreshStatusEffect(combatant.id, effect.id, duration.triggers, duration.label)
+    const playerName = this.character()?.name;
+    const maintenanceCost = resource.maintenance?.enabled ? resource.maintenance.cost : 0;
+    const spend = maintenanceCost > 0 && playerName
+      ? this.characterService.useResource(playerName, resource.id, maintenanceCost)
+      : Promise.resolve(true);
+    void spend
+      .then((spent): Promise<boolean> | null => {
+        if (!spent) {
+          this.resourceState.update((state) => ({
+            ...state,
+            error: this.i18n.translate('player.error.resourceDepleted'),
+          }));
+          return null;
+        }
+        return this.battleService.refreshStatusEffect(
+          combatant.id,
+          effect.id,
+          duration.triggers,
+          duration.label,
+        );
+      })
       .then((success) => {
+        if (success === null) return;
         if (version !== this.sessionVersion) return;
         if (!success) {
           this.resourceState.update((state) => ({
@@ -671,6 +739,11 @@ export class PlayerComponent implements OnDestroy {
 
   closeResourceEffectConfirmation(): void {
     this.resourceState.update((state) => ({ ...state, effectConfirmation: null }));
+  }
+
+  closeMaintenancePrompt(): void {
+    const dialog = this.maintenancePromptDialog()?.nativeElement;
+    if (dialog?.open) dialog.close();
   }
 
   endResourceEffect(resourceId: string): void {

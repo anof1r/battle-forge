@@ -414,6 +414,24 @@
   gap: var(--bf-space-3);
 }
 
+.damage-formula-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
+  gap: var(--bf-space-2);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .creature-editor__columns {
   display: grid;
   grid-template-columns: 1.35fr 1fr;
@@ -511,6 +529,7 @@
   .creature-editor__columns,
   .creature-editor__basics,
   .subeditor__grid,
+  .damage-formula-fields,
   .creature-cards {
     grid-template-columns: 1fr;
   }

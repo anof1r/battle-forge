@@ -37,8 +37,13 @@
       }
       <label class="field">
         <span class="field__label">{{ 'statusEffects.triggerCount' | transloco }}</span>
-        <input class="field__input" type="number" min="0" [value]="duration()" (input)="onDurationInput($event)" />
-        <small>{{ 'statusEffects.untilRemoved' | transloco }}</small>
+        <select id="effect-duration" class="field__input" [value]="duration()" (change)="onDurationInput($event)">
+          <option value="0">{{ 'statusEffects.untilRemoved' | transloco }}</option>
+          <option value="1">1</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+          <option value="5">5</option>
+        </select>
       </label>
       @if (hasTurnConfig()) {
         <label class="field">
@@ -49,6 +54,8 @@
           </select>
         </label>
       }
+      <details class="dm-effect-advanced">
+        <summary>{{ 'statusEffects.moreOptions' | transloco }}</summary>
       <label class="field">
         <span class="field__label">{{ 'common.source' | transloco }}</span>
         <input
@@ -74,13 +81,12 @@
       </label>
       <label class="field">
         <span class="field__label">{{ 'statusEffects.save' | transloco }}</span>
-        <input
-          class="field__input"
-          type="text"
-          [placeholder]="'statusEffects.savePlaceholder' | transloco"
-          [value]="saveAbility()"
-          (input)="setText(saveAbility, $event)"
-        />
+        <select id="effect-save-ability" class="field__input" [value]="saveAbility()" (change)="setText(saveAbility, $event)">
+          <option value="">{{ 'statusEffects.notRequired' | transloco }}</option>
+          @for (stat of ['str', 'dex', 'con', 'int', 'wis', 'cha']; track stat) {
+            <option [value]="stat">{{ 'character.stats.' + stat + '.name' | transloco }}</option>
+          }
+        </select>
       </label>
       <label class="field">
         <span class="field__label">{{ 'statusEffects.dc' | transloco }}</span>
@@ -96,6 +102,7 @@
           (input)="setText(notes, $event)"
         />
       </label>
+      </details>
     </div>
 
     <button class="dm-btn" [disabled]="!canApply() || applying()" (click)="applyEffect()">

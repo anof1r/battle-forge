@@ -109,8 +109,10 @@ describe('DmSceneLibraryComponent', () => {
     component.creatureAc.set(13);
     component.actionName.set('Shortbow');
     component.actionToHit.set('+4');
-    component.actionDamage.set('1d6 + 2');
+    component.actionDamageDie.set('1d6');
+    component.actionDamageBonus.set('2');
     component.actionDamageType.set('piercing');
+    component.actionDescription.set('Ranged attack');
     component.addAction();
     component.abilityName.set('Nimble Escape');
     component.abilityDescription.set('Can Hide as a bonus action.');
@@ -123,7 +125,13 @@ describe('DmSceneLibraryComponent', () => {
         expect.objectContaining({
           name: 'Goblin Scout',
           maxHp: 14,
-          actions: [expect.objectContaining({ name: 'Shortbow', damage: '1d6 + 2' })],
+          actions: [expect.objectContaining({
+            name: 'Shortbow',
+            toHit: '+4',
+            damage: '1d6 + 2',
+            damageType: 'piercing',
+            description: 'Ranged attack',
+          })],
           abilities: [{ name: 'Nimble Escape', description: 'Can Hide as a bonus action.' }],
         }),
       ),
@@ -140,6 +148,21 @@ describe('DmSceneLibraryComponent', () => {
       expect.objectContaining({ name: 'Длинный меч', damage: '1d8 + 2' }),
     ]);
     expect(component.selectedActionTemplateId()).toBe('');
+  });
+
+  it('offers common attack and damage choices in the creature editor', () => {
+    component.activeTool.set('creature-editor');
+    fixture.detectChanges();
+
+    const editor = fixture.nativeElement.querySelector('.creature-editor') as HTMLElement;
+    const optionValues = Array.from(
+      editor.querySelectorAll<HTMLOptionElement>('option'),
+      (option) => option.value,
+    );
+    expect(editor.querySelectorAll('select').length).toBeGreaterThanOrEqual(5);
+    expect(optionValues).toContain('1d8');
+    expect(optionValues).toContain('+4');
+    expect(optionValues).toContain('piercing');
   });
 
   it('merges duplicate creatures in a scene and saves the preset', async () => {

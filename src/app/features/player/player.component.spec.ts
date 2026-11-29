@@ -1170,6 +1170,7 @@ describe('PlayerComponent', () => {
             max: 2,
             recovery: 'long-rest',
             shortRestRestore: 1,
+            maintenance: { enabled: true, cost: 1 },
             activeEffect: { icon: '🔥', duration: 'until-next-turn-end' },
           },
         ],
@@ -1218,6 +1219,8 @@ describe('PlayerComponent', () => {
         'до конца следующего хода',
       ),
     );
+    expect(characterService.useResource).toHaveBeenCalledTimes(2);
+    expect(characterService.useResource).toHaveBeenLastCalledWith('Aria', 'rage', 1);
     await vi.waitFor(() =>
       expect(component.resourceState().effectConfirmation).toEqual({
         resourceName: 'Ярость',
@@ -1233,6 +1236,73 @@ describe('PlayerComponent', () => {
     component.closeResourceEffectConfirmation();
     component.endResourceEffect('rage');
     expect(battle.removeStatusEffect).toHaveBeenCalledWith(ally.id, 'effect-rage');
+  });
+
+  it('waits until an effect is due for maintenance before prompting', async () => {
+    const activeAlly: Combatant = {
+      ...ally,
+      activeEffects: [
+        {
+          id: 'rage-effect',
+          type: 'resource-active',
+          appliedAt: 1,
+          resourceId: 'rage',
+          remainingTriggers: 2,
+        },
+      ],
+    };
+    battle.sortedCombatants.set([activeAlly]);
+    battle.currentCombatant.set(activeAlly);
+    component.character.set(character({
+      resources: [{
+        id: 'rage',
+        name: 'Rage',
+        current: 2,
+        max: 2,
+        recovery: 'long-rest',
+        maintenance: { enabled: true, cost: 0 },
+        activeEffect: { duration: 'until-next-turn-end' },
+      }],
+    }));
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(component.maintenancePrompt()).toBeNull();
+    expect(fixture.nativeElement.querySelector('#resource-maintenance-title')).toBeNull();
+
+    battle.sortedCombatants.set([{
+      ...activeAlly,
+      activeEffects: [{
+        ...activeAlly.activeEffects![0],
+        remainingTriggers: 1,
+      }],
+    }]);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const dialog: HTMLDialogElement = fixture.nativeElement.querySelector(
+      '#resource-maintenance-title',
+    )?.closest('dialog');
+    expect(dialog).toBeInTheDocument();
+    expect(dialog).toHaveClass('resource-maintenance-prompt');
+    expect(dialog).toHaveAttribute('open');
+    expect(dialog).toHaveTextContent('Rage');
+    expect(dialog.querySelector('.player__resource-maintenance-copy')).toBeInTheDocument();
+
+    (dialog.querySelector('.modal-btn--confirm') as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    expect(dialog).not.toHaveAttribute('open');
+    await vi.waitFor(() =>
+      expect(battle.refreshStatusEffect).toHaveBeenCalledWith(
+        activeAlly.id,
+        'rage-effect',
+        2,
+        expect.any(String),
+      ),
+    );
   });
 
   it('visually disables a depleted finite resource', () => {

@@ -271,6 +271,10 @@
       "inventory": "Инвентарь"
     },
     "resources": {
+      "maintenancePrompt": "{{ name }} действует. Продлить эффект до конца хода?",
+      "maintenanceUnavailable": "Не хватает ресурса для поддержания эффекта.",
+      "maintenanceCost": "Расход {{ cost }}",
+      "maintenanceSkip": "Пусть закончится",
       "title": "Ресурсы",
       "description": "Описание ресурса",
       "effectActive": "Эффект активен",
@@ -399,6 +403,8 @@
     "confirm": "✅ Подтвердить инициативу"
   },
   "itemGrant": {
+    "selectLibraryItem": "Выберите предмет из библиотеки",
+    "emptyLibrary": "Сначала добавьте предмет в библиотеку.",
     "title": "Выдать разовый предмет",
     "namePlaceholder": "Зелье здоровья",
     "descriptionPlaceholder": "Зелье восстанавливает 2к4+2 ед. здоровья",
@@ -452,6 +458,7 @@
     }
   },
   "statusEffects": {
+    "moreOptions": "Дополнительные настройки",
     "title": "Статус-эффекты",
     "combatant": "Участник боя",
     "selectCombatant": "Выберите игрока или существо",
@@ -628,6 +635,34 @@
     "weaponNamePlaceholder": "Короткий меч",
     "damageTypePlaceholder": "колющий",
     "attackTypePlaceholder": "Ближняя атака",
+    "chooseAttackBonus": "Выберите бонус атаки",
+    "chooseDamageDice": "Выберите кость",
+    "chooseDamageType": "Выберите тип урона",
+    "chooseAttackType": "Выберите тип атаки",
+    "damageDice": "Кость урона",
+    "damageBonus": "Бонус урона",
+    "damageTypes": {
+      "bludgeoning": "Дробящий",
+      "piercing": "Колющий",
+      "slashing": "Рубящий",
+      "acid": "Кислота",
+      "cold": "Холод",
+      "fire": "Огонь",
+      "force": "Силовой",
+      "lightning": "Молния",
+      "necrotic": "Некротический",
+      "poison": "Яд",
+      "psychic": "Психический",
+      "radiant": "Излучение",
+      "thunder": "Громовой"
+    },
+    "attackTypes": {
+      "melee": "Ближняя атака",
+      "ranged": "Дальняя атака",
+      "meleeOrRanged": "Ближняя или дальняя атака",
+      "savingThrow": "Спасбросок",
+      "special": "Особая атака"
+    },
     "extraTextPlaceholder": "Особые условия атаки",
     "addAttack": "Добавить атаку",
     "deleteAttack": "Удалить атаку",
@@ -772,6 +807,9 @@
     "spendPerUse": "Списывать за применение",
     "shortRestRestore": "Вернуть после короткого отдыха",
     "shortRestRestoreHint": "0 — ничего. Для Ярости укажите 1.",
+    "maintenance": "Разрешить поддержание по ходам",
+    "maintenanceHint": "Игрок сможет продлевать активный эффект в свой ход.",
+    "maintenanceCost": "Расход ресурса за продление",
     "linkedSpell": "Связанное заклинание",
     "notLinked": "Не связано",
     "linkedSpellHint": "Даёт бесплатный способ применения вместо ячейки.",

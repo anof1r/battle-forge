@@ -131,6 +131,13 @@
   text-wrap: balance;
 }
 
+.player__resource-maintenance-copy {
+  margin: 0 0 var(--bf-space-4);
+  color: #d9c593;
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
 .spell-confirmation__result {
   display: grid;
   gap: 0.35rem;
@@ -266,6 +273,23 @@
   background: rgba(5, 3, 1, 0.84);
   backdrop-filter: blur(7px);
 }
+
+.resource-maintenance-prompt {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  max-width: min(28rem, calc(100vw - 2 * var(--bf-space-4)));
+  max-height: calc(100dvh - 2 * var(--bf-space-4));
+  overflow-y: auto;
+  color: var(--bf-text-primary);
+}
+
+.resource-maintenance-prompt::backdrop {
+  background: rgba(5, 3, 1, 0.84);
+  -webkit-backdrop-filter: blur(7px);
+  backdrop-filter: blur(7px);
+}
+
 .item-use-error {
   color: var(--bf-danger-bright);
   margin-bottom: var(--bf-space-4);

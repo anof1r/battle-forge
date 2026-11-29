@@ -318,6 +318,28 @@
   }
 }
 
+.character-editor__details {
+  > summary {
+    width: fit-content;
+    margin-bottom: var(--bf-space-2);
+    padding: 0.45rem 0.75rem;
+    border: 1px solid #705a31;
+    border-radius: var(--bf-radius-sm);
+    color: #e6cb79;
+    font-size: 0.72rem;
+    cursor: pointer;
+  }
+
+  &[open] > summary {
+    margin-bottom: var(--bf-space-3);
+    background: rgba(201, 168, 76, 0.08);
+  }
+}
+
+.character-editor__save-row {
+  background: rgba(8, 6, 4, 0.35);
+}
+
 .character-editor .character-editor__checkbox {
   display: flex;
   grid-template-columns: none;

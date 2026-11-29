@@ -56,6 +56,8 @@ export class DmCharacterResourcesComponent {
   readonly resourceActivatesEffect = signal(false);
   readonly resourceEffectDuration = signal<ResourceEffectDuration>('manual');
   readonly resourceEffectRounds = signal(1);
+  readonly resourceMaintenanceEnabled = signal(false);
+  readonly resourceMaintenanceCost = signal(0);
 
   readonly resourcePresets = CHARACTER_RESOURCE_PRESETS;
 
@@ -116,6 +118,11 @@ export class DmCharacterResourcesComponent {
     this.resourceActivatesEffect.set(resource.activeEffect !== undefined);
     this.resourceEffectDuration.set(resource.activeEffect?.duration ?? 'manual');
     this.resourceEffectRounds.set(resource.activeEffect?.rounds ?? 1);
+    this.resourceMaintenanceEnabled.set(
+      resource.maintenance?.enabled ??
+        (!!resource.activeEffect && resource.activeEffect.duration !== 'manual'),
+    );
+    this.resourceMaintenanceCost.set(resource.maintenance?.cost ?? 0);
     this.clearMessages();
   }
 
@@ -157,6 +164,17 @@ export class DmCharacterResourcesComponent {
                 ...(this.resourceEffectDuration() === 'rounds'
                   ? { rounds: this.resourceEffectRounds() }
                   : {}),
+              },
+            }
+          : {}),
+        ...(this.resourceActivatesEffect() &&
+        this.resourceEffectDuration() !== 'manual'
+          ? {
+              maintenance: {
+                enabled: this.resourceMaintenanceEnabled(),
+                cost: this.resourceUnlimited() || !this.resourceMaintenanceEnabled()
+                  ? 0
+                  : this.resourceMaintenanceCost(),
               },
             }
           : {}),
@@ -210,6 +228,8 @@ export class DmCharacterResourcesComponent {
     this.resourceActivatesEffect.set(false);
     this.resourceEffectDuration.set('manual');
     this.resourceEffectRounds.set(1);
+    this.resourceMaintenanceEnabled.set(false);
+    this.resourceMaintenanceCost.set(0);
   }
 
   setNumber(
@@ -221,10 +241,14 @@ export class DmCharacterResourcesComponent {
       | 'resourceMax'
       | 'resourceSpendAmount'
       | 'resourceShortRestRestore'
-      | 'resourceEffectRounds',
+      | 'resourceEffectRounds'
+      | 'resourceMaintenanceCost',
     event: Event,
   ): void {
-    const value = Math.max(0, Math.floor(Number((event.target as HTMLInputElement).value) || 0));
+    const rawValue = Math.max(0, Math.floor(Number((event.target as HTMLInputElement).value) || 0));
+    const value = target === 'resourceMaintenanceCost' && this.resourceMax() > 0
+      ? Math.min(rawValue, this.resourceMax())
+      : rawValue;
     const minimumOne = target === 'slotLevel' || target === 'resourceSpendAmount' || target === 'resourceEffectRounds';
     this[target].set(
       target === 'slotLevel'
@@ -278,6 +302,10 @@ export class DmCharacterResourcesComponent {
     this.resourceActivatesEffect.set((event.target as HTMLInputElement).checked);
   }
 
+  setResourceMaintenance(event: Event): void {
+    this.resourceMaintenanceEnabled.set((event.target as HTMLInputElement).checked);
+  }
+
   setEffectDuration(event: Event): void {
     const value = (event.target as HTMLSelectElement).value;
     this.resourceEffectDuration.set(
@@ -301,6 +329,8 @@ export class DmCharacterResourcesComponent {
         this.resourceShortRestRestore.set(1);
         this.resourceActivatesEffect.set(true);
         this.resourceEffectDuration.set('until-next-turn-end');
+        this.resourceMaintenanceEnabled.set(true);
+        this.resourceMaintenanceCost.set(0);
         break;
       case 'lay-on-hands':
         this.resourceName.set(this.presetText('lay-on-hands', 'name'));

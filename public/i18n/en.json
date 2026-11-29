@@ -271,6 +271,10 @@
       "inventory": "Inventory"
     },
     "resources": {
+      "maintenancePrompt": "{{ name }} is active. Extend it through the end of this turn?",
+      "maintenanceUnavailable": "There is not enough resource to maintain this effect.",
+      "maintenanceCost": "Spend {{ cost }}",
+      "maintenanceSkip": "Let it expire",
       "title": "Resources",
       "description": "Resource description",
       "effectActive": "Effect active",
@@ -400,6 +404,8 @@
   },
   "itemGrant": {
     "title": "Give a one-off item",
+    "selectLibraryItem": "Choose an item from the library",
+    "emptyLibrary": "Add an item in the library first.",
     "namePlaceholder": "Potion of Healing",
     "descriptionPlaceholder": "Restores 2d4+2 HP",
     "submit": "🎒 Give item"
@@ -452,6 +458,7 @@
     }
   },
   "statusEffects": {
+    "moreOptions": "More options",
     "title": "Status effects",
     "combatant": "Combatant",
     "selectCombatant": "Select a player or creature",
@@ -628,6 +635,34 @@
     "weaponNamePlaceholder": "Shortsword",
     "damageTypePlaceholder": "piercing",
     "attackTypePlaceholder": "Melee attack",
+    "chooseAttackBonus": "Select attack bonus",
+    "chooseDamageDice": "Select dice",
+    "chooseDamageType": "Select damage type",
+    "chooseAttackType": "Select attack type",
+    "damageDice": "Damage dice",
+    "damageBonus": "Damage bonus",
+    "damageTypes": {
+      "bludgeoning": "Bludgeoning",
+      "piercing": "Piercing",
+      "slashing": "Slashing",
+      "acid": "Acid",
+      "cold": "Cold",
+      "fire": "Fire",
+      "force": "Force",
+      "lightning": "Lightning",
+      "necrotic": "Necrotic",
+      "poison": "Poison",
+      "psychic": "Psychic",
+      "radiant": "Radiant",
+      "thunder": "Thunder"
+    },
+    "attackTypes": {
+      "melee": "Melee attack",
+      "ranged": "Ranged attack",
+      "meleeOrRanged": "Melee or ranged attack",
+      "savingThrow": "Saving throw",
+      "special": "Special"
+    },
     "extraTextPlaceholder": "Special attack conditions",
     "addAttack": "Add attack",
     "deleteAttack": "Delete attack",
@@ -772,6 +807,9 @@
     "spendPerUse": "Spend per use",
     "shortRestRestore": "Restore after a short rest",
     "shortRestRestoreHint": "0 restores nothing. Use 1 for Rage.",
+    "maintenance": "Allow turn-by-turn maintenance",
+    "maintenanceHint": "The player can extend this active effect from their turn.",
+    "maintenanceCost": "Resource cost per extension",
     "linkedSpell": "Linked spell",
     "notLinked": "Not linked",
     "linkedSpellHint": "Provides a free way to cast instead of spending a slot.",

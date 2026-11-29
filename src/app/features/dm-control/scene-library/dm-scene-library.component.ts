@@ -56,10 +56,37 @@ export class DmSceneLibraryComponent {
 
   readonly actionName = signal('');
   readonly actionToHit = signal('');
-  readonly actionDamage = signal('');
+  readonly actionDamageDie = signal('');
+  readonly actionDamageBonus = signal('0');
   readonly actionDamageType = signal('');
   readonly actionDescription = signal('');
   readonly actionFullText = signal('');
+  readonly damageDiceOptions = ['1d4', '1d6', '1d8', '1d10', '1d12', '2d4', '2d6', '2d8', '3d6', '4d6'];
+  readonly damageBonusOptions = Array.from({ length: 13 }, (_, bonus) => String(bonus));
+  readonly attackBonusOptions = Array.from({ length: 26 }, (_, index) => index - 5)
+    .map((bonus) => (bonus > 0 ? `+${bonus}` : String(bonus)));
+  readonly damageTypes = [
+    { value: 'bludgeoning', label: 'sceneLibrary.damageTypes.bludgeoning' },
+    { value: 'piercing', label: 'sceneLibrary.damageTypes.piercing' },
+    { value: 'slashing', label: 'sceneLibrary.damageTypes.slashing' },
+    { value: 'acid', label: 'sceneLibrary.damageTypes.acid' },
+    { value: 'cold', label: 'sceneLibrary.damageTypes.cold' },
+    { value: 'fire', label: 'sceneLibrary.damageTypes.fire' },
+    { value: 'force', label: 'sceneLibrary.damageTypes.force' },
+    { value: 'lightning', label: 'sceneLibrary.damageTypes.lightning' },
+    { value: 'necrotic', label: 'sceneLibrary.damageTypes.necrotic' },
+    { value: 'poison', label: 'sceneLibrary.damageTypes.poison' },
+    { value: 'psychic', label: 'sceneLibrary.damageTypes.psychic' },
+    { value: 'radiant', label: 'sceneLibrary.damageTypes.radiant' },
+    { value: 'thunder', label: 'sceneLibrary.damageTypes.thunder' },
+  ];
+  readonly attackTypes = [
+    { value: 'Melee attack', label: 'sceneLibrary.attackTypes.melee' },
+    { value: 'Ranged attack', label: 'sceneLibrary.attackTypes.ranged' },
+    { value: 'Melee or ranged attack', label: 'sceneLibrary.attackTypes.meleeOrRanged' },
+    { value: 'Saving throw', label: 'sceneLibrary.attackTypes.savingThrow' },
+    { value: 'Special', label: 'sceneLibrary.attackTypes.special' },
+  ];
   readonly selectedActionTemplateId = signal('');
   readonly abilityName = signal('');
   readonly abilityDescription = signal('');
@@ -109,7 +136,7 @@ export class DmSceneLibraryComponent {
       {
         name,
         toHit: this.actionToHit().trim(),
-        damage: this.actionDamage().trim(),
+        damage: this.actionDamageFormula(),
         damageType: this.actionDamageType().trim(),
         description: this.actionDescription().trim(),
         fullText: this.actionFullText().trim(),
@@ -117,10 +144,18 @@ export class DmSceneLibraryComponent {
     ]);
     this.actionName.set('');
     this.actionToHit.set('');
-    this.actionDamage.set('');
+    this.actionDamageDie.set('');
+    this.actionDamageBonus.set('0');
     this.actionDamageType.set('');
     this.actionDescription.set('');
     this.actionFullText.set('');
+  }
+
+  private actionDamageFormula(): string {
+    const die = this.actionDamageDie();
+    if (!die) return '';
+    const bonus = Number(this.actionDamageBonus());
+    return bonus > 0 ? `${die} + ${bonus}` : die;
   }
 
   selectActionTemplate(event: Event): void {

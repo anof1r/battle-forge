@@ -10,6 +10,11 @@ export interface CharacterResourceEffect {
   rounds?: number;
 }
 
+export interface CharacterResourceMaintenance {
+  enabled: boolean;
+  cost: number;
+}
+
 export interface CharacterResource {
   id: string;
   name: string;
@@ -20,6 +25,7 @@ export interface CharacterResource {
   spendAmount?: number;
   shortRestRestore?: number;
   linkedSpellId?: string;
+  maintenance?: CharacterResourceMaintenance;
   activeEffect?: CharacterResourceEffect;
   current: number;
   max: number;

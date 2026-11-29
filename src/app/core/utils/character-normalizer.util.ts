@@ -114,6 +114,12 @@ export function normalizeCharacterResources(value: unknown): CharacterResource[]
     const spendMode = candidate.spendMode === 'variable' ? 'variable' : 'fixed';
     const spendAmount = Math.max(1, finiteInteger(candidate.spendAmount, 1, 1));
     const shortRestRestore = finiteInteger(candidate.shortRestRestore, 0);
+    const maintenance = candidate.maintenance && typeof candidate.maintenance === 'object'
+      ? {
+          enabled: candidate.maintenance.enabled === true,
+          cost: finiteInteger(candidate.maintenance.cost, 0),
+        }
+      : undefined;
     const linkedSpellId = typeof candidate.linkedSpellId === 'string'
       ? candidate.linkedSpellId.trim()
       : '';
@@ -149,6 +155,7 @@ export function normalizeCharacterResources(value: unknown): CharacterResource[]
         : {}),
       ...(!isUnlimited && shortRestRestore > 0 ? { shortRestRestore } : {}),
       ...(linkedSpellId ? { linkedSpellId } : {}),
+      ...(maintenance ? { maintenance } : {}),
       ...(activeEffect ? { activeEffect } : {}),
       max,
       current: isUnlimited ? 0 : Math.min(max, finiteInteger(candidate.current, max)),

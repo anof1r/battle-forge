@@ -302,36 +302,65 @@
                 /></label>
                 <label class="library-field"
                   ><span>{{ 'player.attack.bonus' | transloco }}</span
-                  ><input
-                    type="text"
-                    placeholder="+4"
+                  ><select
                     [value]="actionToHit()"
-                    (input)="setText(actionToHit, $event)"
-                /></label>
-                <label class="library-field"
-                  ><span>{{ 'open5e.fields.damageDie' | transloco }}</span
-                  ><input
-                    type="text"
-                    placeholder="1d6 + 2"
-                    [value]="actionDamage()"
-                    (input)="setText(actionDamage, $event)"
-                /></label>
+                    (change)="setText(actionToHit, $event)"
+                  >
+                    <option value="">{{ 'sceneLibrary.chooseAttackBonus' | transloco }}</option>
+                    @for (bonus of attackBonusOptions; track bonus) {
+                      <option [value]="bonus">{{ bonus }}</option>
+                    }
+                  </select></label>
+                <div class="library-field">
+                  <span>{{ 'open5e.fields.damageDie' | transloco }}</span>
+                  <div class="damage-formula-fields">
+                    <label class="library-field">
+                      <span class="visually-hidden">{{ 'sceneLibrary.damageDice' | transloco }}</span>
+                      <select
+                        [value]="actionDamageDie()"
+                        (change)="setText(actionDamageDie, $event)"
+                      >
+                        <option value="">{{ 'sceneLibrary.chooseDamageDice' | transloco }}</option>
+                        @for (die of damageDiceOptions; track die) {
+                          <option [value]="die">{{ die }}</option>
+                        }
+                      </select>
+                    </label>
+                    <label class="library-field">
+                      <span class="visually-hidden">{{ 'sceneLibrary.damageBonus' | transloco }}</span>
+                      <select
+                        [value]="actionDamageBonus()"
+                        (change)="setText(actionDamageBonus, $event)"
+                      >
+                        @for (bonus of damageBonusOptions; track bonus) {
+                          <option [value]="bonus">{{ bonus === '0' ? '+0' : '+' + bonus }}</option>
+                        }
+                      </select>
+                    </label>
+                  </div>
+                </div>
                 <label class="library-field"
                   ><span>{{ 'open5e.fields.damageType' | transloco }}</span
-                  ><input
-                    type="text"
-                    [placeholder]="'sceneLibrary.damageTypePlaceholder' | transloco"
+                  ><select
                     [value]="actionDamageType()"
-                    (input)="setText(actionDamageType, $event)"
-                /></label>
+                    (change)="setText(actionDamageType, $event)"
+                  >
+                    <option value="">{{ 'sceneLibrary.chooseDamageType' | transloco }}</option>
+                    @for (type of damageTypes; track type.value) {
+                      <option [value]="type.value">{{ type.label | transloco }}</option>
+                    }
+                  </select></label>
                 <label class="library-field"
                   ><span>{{ 'player.attack.type' | transloco }}</span
-                  ><input
-                    type="text"
-                    [placeholder]="'sceneLibrary.attackTypePlaceholder' | transloco"
+                  ><select
                     [value]="actionDescription()"
-                    (input)="setText(actionDescription, $event)"
-                /></label>
+                    (change)="setText(actionDescription, $event)"
+                  >
+                    <option value="">{{ 'sceneLibrary.chooseAttackType' | transloco }}</option>
+                    @for (type of attackTypes; track type.value) {
+                      <option [value]="type.value">{{ type.label | transloco }}</option>
+                    }
+                  </select></label>
                 <label class="library-field library-field--wide"
                   ><span>{{ 'open5e.fields.extraText' | transloco }}</span
                   ><textarea

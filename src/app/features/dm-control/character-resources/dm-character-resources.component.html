@@ -319,6 +319,32 @@
                     />
                   </label>
                 }
+                @if (resourceEffectDuration() !== 'manual') {
+                  <label class="resource-manager__effect-toggle" data-resource-maintenance>
+                    <input
+                      type="checkbox"
+                      [checked]="resourceMaintenanceEnabled()"
+                      (change)="setResourceMaintenance($event)"
+                    />
+                    <span>
+                      <strong>{{ 'resourceManager.maintenance' | transloco }}</strong>
+                      <small>{{ 'resourceManager.maintenanceHint' | transloco }}</small>
+                    </span>
+                  </label>
+                  @if (resourceMaintenanceEnabled() && !resourceUnlimited()) {
+                    <label>
+                      <span>{{ 'resourceManager.maintenanceCost' | transloco }}</span>
+                      <input
+                        data-maintenance-cost
+                        type="number"
+                        min="0"
+                        [max]="resourceMax()"
+                        [value]="resourceMaintenanceCost()"
+                        (input)="setNumber('resourceMaintenanceCost', $event)"
+                      />
+                    </label>
+                  }
+                }
               }
             </div>
           </details>

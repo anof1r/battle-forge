@@ -189,6 +189,8 @@
                 {{ 'characterEditor.recalculate' | transloco }}
               </button>
             </header>
+            <details class="character-editor__details">
+              <summary>{{ 'common.edit' | transloco }}</summary>
             <div class="character-editor__save-grid">
               @for (save of character.savingThrows; track save.stat) {
                 <div class="character-editor__save-row">
@@ -214,6 +216,7 @@
                 </div>
               }
             </div>
+            </details>
           </section>
 
           <section class="character-editor__section">
@@ -221,6 +224,8 @@
               <h3>{{ 'characterEditor.skills' | transloco }}</h3>
               <p>{{ 'characterEditor.skillsHint' | transloco }}</p>
             </header>
+            <details class="character-editor__details">
+              <summary>{{ 'common.edit' | transloco }}</summary>
             <div class="character-editor__skills">
               <div class="character-editor__skill-row character-editor__skill-row--header" aria-hidden="true">
                 <span>{{ 'characterEditor.skill' | transloco }}</span>
@@ -256,6 +261,7 @@
                 </div>
               }
             </div>
+            </details>
           </section>
 
           <footer class="character-editor__actions">

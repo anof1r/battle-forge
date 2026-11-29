@@ -98,6 +98,10 @@ describe('DmCharacterEditorComponent', () => {
     ).toHaveLength(6);
     expect(fixture.nativeElement.querySelectorAll('.character-editor__save-row')).toHaveLength(6);
     expect(fixture.nativeElement.querySelectorAll('.character-editor__skill-row')).toHaveLength(19);
+    expect(fixture.nativeElement.querySelectorAll('.character-editor__details')).toHaveLength(2);
+    expect(Array.from(fixture.nativeElement.querySelectorAll(
+      '.character-editor__details',
+    ) as NodeListOf<HTMLDetailsElement>).every((details) => !details.open)).toBe(true);
   });
 
   it('renames and updates statistics while preserving the rest of the character aggregate', async () => {

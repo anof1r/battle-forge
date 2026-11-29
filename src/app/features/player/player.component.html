@@ -585,7 +585,10 @@
                               {{ 'player.resources.effectActive' | transloco }}</span
                             >
                             <div class="player__resource-active-actions">
-                              @if (resource.activeEffect?.duration !== 'manual') {
+                              @if (
+                                resource.activeEffect?.duration !== 'manual' &&
+                                canMaintainResource(resource)
+                              ) {
                                 <button
                                   type="button"
                                   class="player__inventory-btn"
@@ -1039,6 +1042,49 @@
       </button>
     </section>
   </div>
+}
+
+@if (maintenancePrompt(); as resource) {
+  <dialog
+    #maintenancePromptDialog
+    class="modal-content spell-confirmation resource-maintenance-prompt"
+    aria-labelledby="resource-maintenance-title"
+    aria-describedby="resource-maintenance-description"
+    (cancel)="$event.preventDefault(); closeMaintenancePrompt()"
+  >
+    <div class="spell-confirmation__sigil" aria-hidden="true">
+      {{ resource.icon || resource.activeEffect?.icon || '⚡' }}
+    </div>
+    <p class="spell-confirmation__eyebrow">{{ 'player.resources.effectActive' | transloco }}</p>
+    <h3 id="resource-maintenance-title" class="modal-title spell-confirmation__title">
+      {{ resource.name }}
+    </h3>
+    <p id="resource-maintenance-description" class="player__resource-maintenance-copy">
+      {{ 'player.resources.maintenancePrompt' | transloco: { name: resource.name } }}
+    </p>
+    @if (!canMaintainResource(resource)) {
+      <p class="player__spell-error" role="status">
+        {{ 'player.resources.maintenanceUnavailable' | transloco }}
+      </p>
+    }
+    <div class="player__resource-active-actions">
+      <button
+        type="button"
+        autofocus
+        class="modal-btn modal-btn--confirm"
+        [disabled]="!canMaintainResource(resource) || resourceState().updatingEffectId !== null"
+        (click)="extendResourceEffect(resource.id)"
+      >
+        {{ 'player.resources.extend' | transloco }}
+        @if (resource.maintenance?.cost && !resource.isUnlimited) {
+          ({{ 'player.resources.maintenanceCost' | transloco: { cost: resource.maintenance?.cost } }})
+        }
+      </button>
+      <button type="button" class="modal-btn modal-btn--cancel" (click)="closeMaintenancePrompt()">
+        {{ 'player.resources.maintenanceSkip' | transloco }}
+      </button>
+    </div>
+  </dialog>
 }
 
 @if (resourceState().selected; as resource) {
