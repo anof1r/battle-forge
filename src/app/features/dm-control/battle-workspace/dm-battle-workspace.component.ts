@@ -23,8 +23,9 @@ import { DmCombatantRosterComponent } from '../combatant-roster/dm-combatant-ros
 import { DmHpControlComponent } from '../hp-control/dm-hp-control.component';
 import { DmInitiativeComponent } from '../initiative/dm-initiative.component';
 import { DmStatusEffectsComponent } from '../status-effects/dm-status-effects.component';
+import { DmResistancesComponent } from '../resistances/dm-resistances.component';
 
-type BattleTool = 'controls' | 'participants' | 'effects' | 'history';
+type BattleTool = 'controls' | 'participants' | 'effects' | 'resistances' | 'history';
 
 @Component({
   selector: 'app-dm-battle-workspace',
@@ -40,6 +41,7 @@ type BattleTool = 'controls' | 'participants' | 'effects' | 'history';
     DmHpControlComponent,
     DmInitiativeComponent,
     DmStatusEffectsComponent,
+    DmResistancesComponent,
   ],
   templateUrl: './dm-battle-workspace.component.html',
   styleUrl: './dm-battle-workspace.component.scss',
@@ -74,10 +76,15 @@ export class DmBattleWorkspaceComponent {
     this.combatants().reduce((total, combatant) => total + (combatant.activeEffects?.length ?? 0), 0),
   );
   readonly historyCount = computed(() => this.battle.history().length);
+  readonly resistanceCount = computed(() =>
+    this.combatants().filter((combatant) => combatant.type === COMBATANT_TYPE.PLAYER)
+      .reduce((count, combatant) => count + (combatant.resistances?.length ?? 0), 0),
+  );
   readonly tools = [
     { id: 'controls', icon: '⚔', title: 'dmBattle.controls', hint: 'dmBattle.controlsHint' },
     { id: 'participants', icon: '♟', title: 'dmBattle.participants', hint: 'dmBattle.participantsHint' },
     { id: 'effects', icon: '✦', title: 'dmBattle.effects', hint: 'dmBattle.effectsHint' },
+    { id: 'resistances', icon: 'R', title: 'dmBattle.resistances', hint: 'dmBattle.resistancesHint' },
     { id: 'history', icon: '↶', title: 'dmBattle.history', hint: 'dmBattle.historyHint' },
   ] as const;
   readonly toolTitle = computed(

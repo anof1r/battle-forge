@@ -181,6 +181,10 @@
     "participantsHint": "Порядок ходов, спасброски и состав",
     "effects": "Статус-эффекты",
     "effectsHint": "Назначить эффект или снять действующий",
+    "resistances": "Сопротивления",
+    "resistancesHint": "Настроить сопротивления игроков типам урона",
+    "noResistances": "Нет активных сопротивлений",
+    "noPlayers": "В бою пока нет игроков",
     "history": "Журнал",
     "historyHint": "Урон, лечение и события боя",
     "tools": "Инструменты боя",
@@ -266,6 +270,7 @@
       "speed": "Скорость",
       "resistances": "Сопротивления",
       "noResistances": "Сопротивления отсутствуют",
+      "otherResistances": "Прочие",
       "weapons": "Оружие",
       "attackBonus": "Бонус к атаке {{ bonus }}",
       "inventory": "Инвентарь"
@@ -442,6 +447,7 @@
     "setTemporary": "Установить временное здоровье"
   },
   "roster": {
+    "resistances": "Сопротивления",
     "title": "Участники боя ({{ count }})",
     "position": "Позиция {{ position }}",
     "current": "Сейчас ходит",

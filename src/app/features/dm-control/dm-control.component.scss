@@ -498,6 +498,38 @@ app-dm-control {
     }
   }
 
+  .dm-resistance-card {
+    margin-bottom: var(--bf-space-3);
+    padding: var(--bf-space-3);
+    border: 1px solid #745229;
+    border-radius: var(--bf-radius-sm);
+    background: rgba(5, 4, 3, 0.45);
+
+    h4 {
+      margin: 0 0 var(--bf-space-2);
+      color: #fff0c7;
+      font-family: var(--bf-font-display);
+    }
+
+    &__active,
+    &__empty {
+      margin: 0 0 var(--bf-space-2);
+      color: #e4d2a6;
+    }
+
+    &__options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+      gap: var(--bf-space-2);
+
+      label {
+        display: flex;
+        align-items: center;
+        gap: var(--bf-space-1);
+      }
+    }
+  }
+
   .combatant-list {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -572,6 +604,26 @@ app-dm-control {
       flex-direction: column;
       align-items: flex-start;
       gap: 0.3rem;
+    }
+
+    &__resistances {
+      width: 100%;
+      color: #e4d2a6;
+      font-size: 0.75rem;
+    }
+
+    &__resistances {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.3rem;
+      margin-top: 0.25rem;
+
+      span {
+        padding: 0.1rem 0.35rem;
+        border: 1px solid #80682f;
+        border-radius: 999px;
+      }
     }
 
     &__heading,

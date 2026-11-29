@@ -38,4 +38,14 @@ describe('DamageResistanceListComponent', () => {
 
     expect(fixture.nativeElement.querySelector('.damage-resistance-list')).toBeNull();
   });
+
+  it('shows resistance values assigned directly to the combatant', () => {
+    TestBed.inject(TranslocoService).setActiveLang('en');
+    const fixture = TestBed.createComponent(DamageResistanceListComponent);
+    fixture.componentRef.setInput('resistances', ['fire']);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement).toHaveTextContent('Other');
+    expect(fixture.nativeElement).toHaveTextContent('Fire');
+  });
 });

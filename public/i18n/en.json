@@ -181,6 +181,10 @@
     "participantsHint": "Turn order, death saves and roster",
     "effects": "Status effects",
     "effectsHint": "Apply an effect or remove an active one",
+    "resistances": "Resistances",
+    "resistancesHint": "Set or remove player damage resistances",
+    "noResistances": "No active resistances",
+    "noPlayers": "No players are in this battle",
     "history": "Journal",
     "historyHint": "Damage, healing and battle events",
     "tools": "Battle tools",
@@ -266,6 +270,7 @@
       "speed": "Speed",
       "resistances": "Resistances",
       "noResistances": "No resistances",
+      "otherResistances": "Other",
       "weapons": "Weapons",
       "attackBonus": "Attack bonus {{ bonus }}",
       "inventory": "Inventory"
@@ -442,6 +447,7 @@
     "setTemporary": "Set temporary HP"
   },
   "roster": {
+    "resistances": "Resistances",
     "title": "Combatants ({{ count }})",
     "position": "Position {{ position }}",
     "current": "Acting now",

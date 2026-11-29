@@ -1,0 +1,33 @@
+<section class="dm-section dm-section--resistances">
+  <h3 class="dm-section__title">{{ 'dmBattle.resistances' | transloco }}</h3>
+  @for (player of players(); track player.id) {
+    <article class="dm-resistance-card">
+      <h4>{{ player.name }}</h4>
+      @if (activeResistances(player).length) {
+        <p class="dm-resistance-card__active">
+          <strong>{{ 'roster.resistances' | transloco }}:</strong>
+          @for (resistance of activeResistances(player); track resistance; let last = $last) {
+            {{ ('sceneLibrary.damageTypes.' + resistance) | transloco }}@if (!last) {, }
+          }
+        </p>
+      } @else {
+        <p class="dm-resistance-card__empty">{{ 'dmBattle.noResistances' | transloco }}</p>
+      }
+      <div class="dm-resistance-card__options">
+        @for (damageType of damageTypes; track damageType) {
+          <label>
+            <input
+              type="checkbox"
+              [checked]="activeResistances(player).includes(damageType)"
+              [disabled]="isGrantedByEffect(player, damageType)"
+              (change)="setResistance(player, damageType, $any($event.target).checked)"
+            />
+            {{ ('sceneLibrary.damageTypes.' + damageType) | transloco }}
+          </label>
+        }
+      </div>
+    </article>
+  } @empty {
+    <p class="empty-hint">{{ 'dmBattle.noPlayers' | transloco }}</p>
+  }
+</section>

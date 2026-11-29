@@ -168,7 +168,10 @@
           [label]="'player.effects.current' | transloco"
         ></bf-status-effect-list>
       }
-      <bf-damage-resistance-list [effects]="playerActiveEffects()" />
+      <bf-damage-resistance-list
+        [effects]="playerActiveEffects()"
+        [resistances]="playerCombatant()?.resistances ?? []"
+      />
 
       @if (sheet().tab === 'settings') {
         <section class="player__settings player__stats-panel" role="tabpanel">

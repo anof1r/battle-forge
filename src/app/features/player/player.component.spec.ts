@@ -782,6 +782,7 @@ describe('PlayerComponent', () => {
     component.session.update((state) => ({ ...state, loggedIn: true }));
     battle.sortedCombatants.set([{
       ...ally,
+      resistances: ['fire'],
       activeEffects: [{
         id: 'rage-effect',
         type: 'resource-active',
@@ -797,6 +798,10 @@ describe('PlayerComponent', () => {
       .toHaveTextContent('Resistances');
     expect(fixture.nativeElement.querySelector('bf-damage-resistance-list'))
       .toHaveTextContent('Bludgeoning, Piercing, Slashing');
+    expect(fixture.nativeElement.querySelector('bf-damage-resistance-list'))
+      .toHaveTextContent('Other');
+    expect(fixture.nativeElement.querySelector('bf-damage-resistance-list'))
+      .toHaveTextContent('Fire');
     expect(fixture.nativeElement.querySelector('bf-status-effect-list .effect-chip'))
       .not.toHaveTextContent('Bludgeoning');
   });

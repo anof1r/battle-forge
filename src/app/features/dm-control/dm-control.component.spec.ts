@@ -235,7 +235,7 @@ describe('DmControlComponent', () => {
     const { dialog } = mountBattle();
     const cards: NodeListOf<HTMLButtonElement> =
       fixture.nativeElement.querySelectorAll('.dm-battle-tool');
-    expect(cards).toHaveLength(4);
+    expect(cards).toHaveLength(5);
     expect(dialog).not.toHaveAttribute('open');
 
     cards[2].click();
@@ -253,6 +253,11 @@ describe('DmControlComponent', () => {
     effects.notes.set('Keep this draft');
 
     cards[3].click();
+    fixture.detectChanges();
+    expect(dialog.querySelector('app-dm-resistances')).toBeVisible();
+    expect(dialog.querySelector('app-dm-status-effects')).not.toBeVisible();
+
+    cards[4].click();
     fixture.detectChanges();
     expect(dialog.querySelector('app-dm-status-effects')).not.toBeVisible();
     expect(dialog.querySelector('app-dm-battle-history')).toBeVisible();

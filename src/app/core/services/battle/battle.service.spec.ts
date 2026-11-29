@@ -659,6 +659,19 @@ describe('BattleService', () => {
     expect(realtimeData.updateMock).not.toHaveBeenCalled();
   });
 
+  it('updates resistances for an existing combatant', async () => {
+    vi.spyOn(Date, 'now').mockReturnValue(NOW);
+    await setup();
+    realtimeData.clearCalls();
+
+    await service.updateCombatant('enemy-1', { resistances: ['fire', 'cold'] });
+
+    expect(realtimeData.updateMock).toHaveBeenCalledWith(`${ROOM_PATH}/combatants/enemy-1`, {
+      resistances: ['fire', 'cold'],
+      lastUpdated: NOW,
+    });
+  });
+
   it('removes an enemy from both combatants and initiative order', async () => {
     vi.spyOn(Date, 'now').mockReturnValue(NOW);
     await setup();
@@ -692,6 +705,7 @@ describe('BattleService', () => {
       status: 'alive',
       temporaryHp: 0,
       playerName: 'Aria',
+      resistances: [],
       emoji: '🧙',
       lastUpdated: NOW,
     });
@@ -729,10 +743,46 @@ describe('BattleService', () => {
         currentHp: 11,
         initiative: 0,
       }),
+      'combatants/player_Aria/resistances': [],
+      'combatants/player_Aria/lastUpdated': NOW,
       initiativeOrder: ['enemy-1', 'player_Aria', 'player_Borin'],
       lastUpdated: NOW,
     });
-    expect(realtimeData.updateMock.mock.calls[0][1]).not.toHaveProperty('combatants/player_Aria');
+    expect(realtimeData.updateMock.mock.calls[0][1]).not.toHaveProperty('combatants/player_Aria/currentHp');
+  });
+
+  it('copies character resistances to newly synchronized player combatants', async () => {
+    await setup();
+    realtimeData.clearCalls();
+    const player = { ...createPlayer(), resistances: ['fire'] };
+
+    await service.syncPlayersToBattle([player]);
+
+    expect(realtimeData.updateMock).toHaveBeenCalledWith(ROOM_PATH, expect.objectContaining({
+      'combatants/player_Aria': expect.objectContaining({ resistances: ['fire'] }),
+    }));
+  });
+
+  it('backfills character resistances on existing combatants that have no resistance field yet', async () => {
+    vi.spyOn(Date, 'now').mockReturnValue(NOW);
+    await setup(createRoom({
+      combatants: {
+        player_Aria: createCombatant({
+          id: 'player_Aria',
+          type: COMBATANT_TYPE.PLAYER,
+          name: 'Aria',
+          resistances: undefined,
+        }),
+      },
+      initiativeOrder: ['player_Aria'],
+    }));
+    realtimeData.clearCalls();
+
+    await service.syncPlayersToBattle([{ ...createPlayer(), resistances: ['cold'] }]);
+
+    expect(realtimeData.updateMock).toHaveBeenCalledWith(ROOM_PATH, expect.objectContaining({
+      'combatants/player_Aria/resistances': ['cold'],
+    }));
   });
 
   it('does not add a player already present in the room', async () => {

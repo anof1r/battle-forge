@@ -62,4 +62,5 @@ describe('DmCombatantRosterComponent', () => {
     expect(battle.setCurrentTurn).toHaveBeenCalledWith(player.id);
     expect(battle.moveCombatant).toHaveBeenCalledWith(player.id, -1);
   });
+
 });

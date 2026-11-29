@@ -26,6 +26,7 @@
                 @case ('controls') { {{ 'battle.status.' + battleStatus() | transloco }} }
                 @case ('participants') { {{ combatants().length }} }
                 @case ('effects') { {{ effectCount() }} }
+                @case ('resistances') { {{ resistanceCount() }} }
                 @case ('history') { {{ historyCount() }} }
               }
             </span>
@@ -97,6 +98,7 @@
       </div>
       <div [hidden]="activeTool() !== 'participants'"><app-dm-combatant-roster /></div>
       <div [hidden]="activeTool() !== 'effects'"><app-dm-status-effects /></div>
+      <div [hidden]="activeTool() !== 'resistances'"><app-dm-resistances /></div>
       <div [hidden]="activeTool() !== 'history'"><app-dm-battle-history /></div>
     </div>
   </dialog>

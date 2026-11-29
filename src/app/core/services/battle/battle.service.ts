@@ -181,10 +181,13 @@ export class BattleService {
   }
 
   async updateEnemy(enemyId: string, updates: Partial<Combatant>): Promise<void> {
-    const enemy = this.combatants()[enemyId];
-    if (!enemy) return;
+    await this.updateCombatant(enemyId, updates);
+  }
+
+  async updateCombatant(combatantId: string, updates: Partial<Combatant>): Promise<void> {
+    if (!this.combatants()[combatantId]) return;
     await this.realtimeData.update(
-      `${this.roomPath}/combatants/${enemyId}`,
+      `${this.roomPath}/combatants/${combatantId}`,
       withTimestamp(updates),
     );
   }
@@ -236,6 +239,7 @@ export class BattleService {
           ? COMBATANT_STATUS.DEAD
           : COMBATANT_STATUS.DOWNED,
       avatar: player.avatar,
+      resistances: current.resistances ?? player.resistances ?? [],
       lastUpdated: Date.now(),
     };
     if (currentHp > 0) delete updated.deathSaves;
@@ -268,6 +272,7 @@ export class BattleService {
       temporaryHp: player.temporaryHp ?? 0,
       status: COMBATANT_STATUS.ALIVE,
       playerName: player.name,
+      resistances: player.resistances ?? [],
       ...(player.avatar ? { avatar: player.avatar } : {}),
       emoji: '🧙',
       lastUpdated: Date.now(),
@@ -296,6 +301,10 @@ export class BattleService {
         combatant.avatar?.version !== player.avatar?.version
       ) {
         updates[`combatants/${id}/avatar`] = player.avatar ?? null;
+        updates[`combatants/${id}/lastUpdated`] = Date.now();
+      }
+      if (combatant && combatant.resistances === undefined) {
+        updates[`combatants/${id}/resistances`] = player.resistances ?? [];
         updates[`combatants/${id}/lastUpdated`] = Date.now();
       }
       if (!initiativeOrder.includes(id)) initiativeOrder.push(id);
@@ -388,6 +397,7 @@ export class BattleService {
       temporaryHp: player.temporaryHp ?? 0,
       status: COMBATANT_STATUS.ALIVE,
       playerName: player.name,
+      resistances: player.resistances ?? [],
       ...(player.avatar ? { avatar: player.avatar } : {}),
       emoji: '🧙',
       lastUpdated: Date.now(),
