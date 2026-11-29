@@ -1,4 +1,5 @@
 import { GameEffectDefinition } from './game-effect.model';
+import { CombatEffectRuleId } from './combat-effect-rule.model';
 
 export type ResourceRecovery = 'short-rest' | 'long-rest' | 'manual';
 
@@ -29,6 +30,7 @@ export interface CharacterResource {
   linkedSpellId?: string;
   maintenance?: CharacterResourceMaintenance;
   activeEffect?: CharacterResourceEffect;
+  effectRuleId?: CombatEffectRuleId;
   effects?: GameEffectDefinition[];
   current: number;
   max: number;

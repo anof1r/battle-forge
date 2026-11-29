@@ -1,4 +1,4 @@
-const DATA_PATH_FORBIDDEN_KEY_CHARACTERS = /[\u0000-\u001f\u007f.#$[\]/]/g;
+const DATA_PATH_FORBIDDEN_KEY_CHARACTERS = /[\x00-\x1f\x7f.#$[\]/]/g;
 
 export function storySectionIdFromFileName(fileName: string): string {
   const normalizedName = fileName.trim().normalize('NFKC');

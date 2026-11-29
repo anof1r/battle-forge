@@ -54,7 +54,7 @@ export class DmStoryComponent {
     effect(() => {
       const sectionId = this.activeSectionId();
       const section = sectionId ? this.scripts.section(sectionId) : null;
-      const version = `${sectionId ?? ''}\u0000${section?.lastUpdated ?? 0}\u0000${section?.text ?? ''}`;
+      const version = JSON.stringify([sectionId ?? '', section?.lastUpdated ?? 0, section?.text ?? '']);
       if (version === this.loadedSectionVersion) return;
 
       this.loadedSectionVersion = version;

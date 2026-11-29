@@ -661,6 +661,22 @@
 .player__attack-bonus {
   font-size: 0.85rem;
 }
+.player__rage-damage-bonus {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--bf-space-2);
+  width: 100%;
+  padding: var(--bf-space-2) var(--bf-space-3);
+  border: 1px solid rgba(201, 168, 76, 0.5);
+  border-radius: var(--bf-radius-sm);
+  background: rgba(201, 168, 76, 0.1);
+  color: var(--bf-gold-bright);
+  font-size: 0.78rem;
+}
+.player__rage-damage-bonus span {
+  color: var(--bf-text-muted);
+}
 .player__attack-hint {
   font-size: 0.8rem;
   line-height: 1.6;

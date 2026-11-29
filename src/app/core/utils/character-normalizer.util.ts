@@ -21,6 +21,7 @@ import { formatWeaponDamageFormula } from './weapon-formula.util';
 import { getAutomaticSpellSlots } from './spell-slot-progression.util';
 import { getCharacterProficiencyBonus } from './weapon-attack.util';
 import { normalizeGameEffects } from '../models/game-effect.model';
+import { COMBAT_EFFECT_RULE_ID } from '../models/combat-effect-rule.model';
 
 const RECOVERY_TYPES: readonly ResourceRecovery[] = ['short-rest', 'long-rest', 'manual'];
 const EFFECT_DURATIONS: readonly ResourceEffectDuration[] = [
@@ -145,6 +146,9 @@ export function normalizeCharacterResources(value: unknown): CharacterResource[]
       ? (candidate.recovery as ResourceRecovery)
       : 'manual';
     const effects = normalizeGameEffects(candidate.effects);
+    const effectRuleId = candidate.effectRuleId === COMBAT_EFFECT_RULE_ID.BARBARIAN_RAGE_2024
+      ? candidate.effectRuleId
+      : undefined;
     result.push({
       id,
       name,
@@ -159,6 +163,7 @@ export function normalizeCharacterResources(value: unknown): CharacterResource[]
       ...(linkedSpellId ? { linkedSpellId } : {}),
       ...(maintenance ? { maintenance } : {}),
       ...(activeEffect ? { activeEffect } : {}),
+      ...(effectRuleId ? { effectRuleId } : {}),
       ...(effects.length > 0 ? { effects } : {}),
       max,
       current: isUnlimited ? 0 : Math.min(max, finiteInteger(candidate.current, max)),

@@ -8,6 +8,7 @@ import {
 } from '../../../core/models/character-resource.model';
 import { ParsedCharacter } from '../../../core/models/character.model';
 import { GameEffectDefinition, GameEffectStat } from '../../../core/models/game-effect.model';
+import { COMBAT_EFFECT_RULE_ID, CombatEffectRuleId } from '../../../core/models/combat-effect-rule.model';
 import { BattleService } from '../../../core/services/battle/battle.service';
 import { CharacterService } from '../../../core/services/character/character.service';
 import { LoggerService } from '../../../core/services/logger/logger.service';
@@ -57,6 +58,7 @@ export class DmCharacterResourcesComponent {
   readonly resourceActivatesEffect = signal(false);
   readonly resourceEffectDuration = signal<ResourceEffectDuration>('manual');
   readonly resourceEffectRounds = signal(1);
+  readonly resourceEffectRuleId = signal<CombatEffectRuleId | 'none'>('none');
   readonly resourceMaintenanceEnabled = signal(false);
   readonly resourceMaintenanceCost = signal(0);
   readonly resourceModifierStat = signal<GameEffectStat | 'none'>('none');
@@ -122,6 +124,7 @@ export class DmCharacterResourcesComponent {
     this.resourceActivatesEffect.set(resource.activeEffect !== undefined);
     this.resourceEffectDuration.set(resource.activeEffect?.duration ?? 'manual');
     this.resourceEffectRounds.set(resource.activeEffect?.rounds ?? 1);
+    this.resourceEffectRuleId.set(resource.effectRuleId ?? 'none');
     this.resourceMaintenanceEnabled.set(
       resource.maintenance?.enabled ??
         (!!resource.activeEffect && resource.activeEffect.duration !== 'manual'),
@@ -174,6 +177,9 @@ export class DmCharacterResourcesComponent {
                   : {}),
               },
             }
+          : {}),
+        ...(this.resourceActivatesEffect() && this.resourceEffectRuleId() !== 'none'
+          ? { effectRuleId: this.resourceEffectRuleId() as CombatEffectRuleId }
           : {}),
         ...(this.configuredResourceEffects().length
           ? { effects: this.configuredResourceEffects() }
@@ -239,6 +245,7 @@ export class DmCharacterResourcesComponent {
     this.resourceActivatesEffect.set(false);
     this.resourceEffectDuration.set('manual');
     this.resourceEffectRounds.set(1);
+    this.resourceEffectRuleId.set('none');
     this.resourceMaintenanceEnabled.set(false);
     this.resourceMaintenanceCost.set(0);
     this.resourceModifierStat.set('none');
@@ -337,6 +344,13 @@ export class DmCharacterResourcesComponent {
     );
   }
 
+  setResourceEffectRule(event: Event): void {
+    const value = (event.target as HTMLSelectElement).value;
+    this.resourceEffectRuleId.set(
+      value === COMBAT_EFFECT_RULE_ID.BARBARIAN_RAGE_2024 ? value : 'none',
+    );
+  }
+
   applyResourcePreset(presetId: string): void {
     const level = this.character()?.level ?? 1;
     this.resetResourceEditor();
@@ -352,6 +366,7 @@ export class DmCharacterResourcesComponent {
         this.resourceRecovery.set('long-rest');
         this.resourceShortRestRestore.set(1);
         this.resourceActivatesEffect.set(true);
+        this.resourceEffectRuleId.set(COMBAT_EFFECT_RULE_ID.BARBARIAN_RAGE_2024);
         this.resourceEffectDuration.set('until-next-turn-end');
         this.resourceMaintenanceEnabled.set(true);
         this.resourceMaintenanceCost.set(0);

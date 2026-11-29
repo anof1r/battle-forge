@@ -3,6 +3,7 @@ import { StatusEffectTrigger, StatusEffectType } from '../constants/status-effec
 import { AvatarReference } from './avatar.model';
 import { EnemyAbility, EnemyAction } from './enemy.model';
 import { GameEffectDefinition, GameEffectModifier } from './game-effect.model';
+import { CombatEffectRuleId } from './combat-effect-rule.model';
 
 export interface ActiveStatusEffect {
   id: string;
@@ -21,6 +22,7 @@ export interface ActiveStatusEffect {
   customIcon?: string;
   durationLabel?: string;
   statModifiers?: GameEffectModifier[];
+  effectRuleId?: CombatEffectRuleId;
 }
 
 export interface StatusEffectOptions {
@@ -37,6 +39,7 @@ export interface StatusEffectOptions {
   customIcon?: string;
   durationLabel?: string;
   statModifiers?: GameEffectModifier[];
+  effectRuleId?: CombatEffectRuleId;
 }
 
 export interface DeathSaves {

@@ -916,6 +916,7 @@ describe('BattleService', () => {
     await expect(service.addStatusEffect('enemy-1', STATUS_EFFECT_TYPE.RESOURCE_ACTIVE, {
       resourceId: 'rage',
       statModifiers: [{ stat: 'armorClass', value: 2 }],
+      effectRuleId: 'barbarian-rage-2024',
       customLabel: 'Ярость',
       customIcon: '🔥',
       trigger: STATUS_EFFECT_TRIGGER.TURN_END,
@@ -930,6 +931,7 @@ describe('BattleService', () => {
         customLabel: 'Ярость',
         customIcon: '🔥',
         remainingTriggers: 2,
+        effectRuleId: 'barbarian-rage-2024',
         statModifiers: [{ stat: 'armorClass', value: 2 }],
       })],
     }));

@@ -21,7 +21,7 @@ export interface ResolvedDataPath {
   normalizedPath: string;
 }
 
-const FORBIDDEN_SEGMENT_CHARACTERS = /[.#$\[\]\u0000-\u001f\u007f]/;
+const FORBIDDEN_SEGMENT_CHARACTERS = /[.#$\[\]\x00-\x1f\x7f]/;
 
 @Injectable()
 export class DataPathResolver {

@@ -20,16 +20,21 @@ import { GameEffectService } from './services/game-effect/game-effect.service';
 import { InventoryService } from '../../core/services/inventory/inventory.service';
 import { LoggerService } from '../../core/services/logger/logger.service';
 import { DisplaySettingsService } from '../../core/services/display-settings/display-settings.service';
+import { CombatEffectRulesService } from '../../core/services/combat-effect-rules/combat-effect-rules.service';
 import { Subscription } from 'rxjs';
 import { CharacterParserService } from '../../core/services/characterParser/characterParser.service';
 import { ParsedCharacter } from '../../core/models/character.model';
 import { CharacterResource } from '../../core/models/character-resource.model';
+import {
+  COMBAT_EFFECT_RULE_ID,
+} from '../../core/models/combat-effect-rule.model';
 import { LssCharacterSheet } from '../../core/models/lss-character.model';
 import { CharacterSkill, CharacterStatKey } from '../../core/models/character-skill.model';
 import { InventoryItem } from '../../core/models/inventory-item.model';
 import { ActiveStatusEffect, Combatant, SpellData } from '../../core/models/combatant.model';
 import { COMBATANT_STATUS, COMBATANT_TYPE } from '../../core/constants/combatant.constants';
 import { StatusEffectListComponent } from '../../shared/ui/status-effect-list/status-effect-list.component';
+import { DamageResistanceListComponent } from '../../shared/ui/damage-resistance-list/damage-resistance-list.component';
 import { CombatantLifeStateComponent } from '../../shared/ui/combatant-life-state/combatant-life-state.component';
 import { LanguageSwitcherComponent } from '../../shared/ui/language-switcher/language-switcher.component';
 import { AvatarComponent } from '../../shared/ui/avatar/avatar.component';
@@ -40,6 +45,7 @@ import {
   getAbilityModifier,
   getSpellMaxUses,
   getSpellUsesRemaining,
+  getWeaponAttackAbility,
   getWeaponAttackBonus,
   parseJsonWithTrailingCommaRecovery,
 } from '../../core/utils';
@@ -76,6 +82,7 @@ import {
     WorkspaceToolDirective,
     TranslocoPipe,
     StatusEffectListComponent,
+    DamageResistanceListComponent,
     CombatantLifeStateComponent,
     LanguageSwitcherComponent,
     AvatarComponent,
@@ -94,6 +101,7 @@ export class PlayerComponent implements OnDestroy {
   private readonly logger = inject(LoggerService);
   private readonly i18n = inject(TranslocoService);
   private readonly displaySettings = inject(DisplaySettingsService);
+  private readonly combatEffectRules = inject(CombatEffectRulesService);
 
   // --- Внутреннее состояние ---
   private characterSubscription?: Subscription;
@@ -197,11 +205,28 @@ export class PlayerComponent implements OnDestroy {
     );
   });
 
-  readonly playerActiveEffects = computed(() => this.playerCombatant()?.activeEffects ?? []);
+  readonly playerActiveEffects = computed(() =>
+    this.resolveCombatEffectRules(this.playerCombatant()?.activeEffects ?? []),
+  );
   readonly effectiveArmorClass = computed(() => this.modifiedStat(this.character()?.ac ?? 0, 'armorClass', this.playerActiveEffects()));
   readonly effectiveSpeed = computed(() => this.modifiedStat(this.character()?.speed ?? 0, 'speed', this.playerActiveEffects()));
   readonly armorClassModifierSummary = computed(() => this.statModifierSummary('armorClass', this.playerActiveEffects()));
   readonly speedModifierSummary = computed(() => this.statModifierSummary('speed', this.playerActiveEffects()));
+
+  private resolveCombatEffectRules(effects: readonly ActiveStatusEffect[]): ActiveStatusEffect[] {
+    const resourceRules = new Map(
+      this.characterResources()
+        .filter((resource) => resource.effectRuleId)
+        .map((resource) => [resource.id, resource.effectRuleId]),
+    );
+    return effects.map((effect) => {
+      if (effect.effectRuleId || !effect.resourceId) return effect;
+      const effectRuleId = resourceRules.get(effect.resourceId)
+        ?? this.combatEffectRules.inferEffectRuleId(effect.customLabel)
+        ?? this.combatEffectRules.inferEffectRuleId(effect.source);
+      return effectRuleId ? { ...effect, effectRuleId } : effect;
+    });
+  }
   readonly healingTargets = computed(() => {
     const character = this.character();
     const combatants = this.combatantsInTurnOrder()
@@ -267,6 +292,21 @@ export class PlayerComponent implements OnDestroy {
 
   readonly selectedWeaponAttackBonus = computed(
     () => this.weaponCards()[this.attackState().weaponIndex]?.attackBonus ?? null,
+  );
+  readonly activeRageEffect = computed(() =>
+    this.playerActiveEffects().find(
+      (effect) => effect.effectRuleId === COMBAT_EFFECT_RULE_ID.BARBARIAN_RAGE_2024,
+    ) ?? null,
+  );
+  readonly rageDamageBonus = computed(() => {
+    const rage = this.activeRageEffect();
+    const weapon = this.selectedWeapon();
+    const level = this.character()?.level ?? 0;
+    const ability = weapon ? getWeaponAttackAbility(weapon) : null;
+    return this.combatEffectRules.damageBonus(rage?.effectRuleId, level, ability);
+  });
+  readonly submittedAttackDamage = computed(
+    () => this.attackState().damage + this.rageDamageBonus(),
   );
 
   readonly selectedEnemy = computed(() => {
@@ -866,6 +906,7 @@ export class PlayerComponent implements OnDestroy {
       customIcon: resource.icon ?? resource.activeEffect.icon,
       source: resource.name,
       notes: resource.description,
+      ...(resource.effectRuleId ? { effectRuleId: resource.effectRuleId } : {}),
       statModifiers: (resource.effects ?? []).flatMap((effect) =>
         effect.kind === 'modifier' && effect.target === 'self'
           ? [{ stat: effect.stat, value: effect.value }]
@@ -882,11 +923,18 @@ export class PlayerComponent implements OnDestroy {
   }
 
   combatantArmorClass(combatant: Combatant): number {
-    return this.modifiedStat(combatant.ac, 'armorClass', combatant.activeEffects ?? []);
+    return this.modifiedStat(
+      combatant.ac,
+      'armorClass',
+      this.resolveCombatEffectRules(combatant.activeEffects ?? []),
+    );
   }
 
   combatantArmorClassModifier(combatant: Combatant): string | null {
-    return this.statModifierSummary('armorClass', combatant.activeEffects ?? []);
+    return this.statModifierSummary(
+      'armorClass',
+      this.resolveCombatEffectRules(combatant.activeEffects ?? []),
+    );
   }
 
   private statModifierSummary(
@@ -894,6 +942,9 @@ export class PlayerComponent implements OnDestroy {
     effects: readonly ActiveStatusEffect[],
   ): string | null {
     const modifiers = effects.flatMap((effect) =>
+      effect.effectRuleId === COMBAT_EFFECT_RULE_ID.BARBARIAN_RAGE_2024
+        ? []
+        :
       (effect.statModifiers ?? [])
         .filter((modifier) => modifier.stat === stat)
         .map((modifier) => ({ modifier, source: effect.customLabel ?? effect.source ?? this.i18n.translate(`statusEffects.effects.${effect.type}.label`) })),
@@ -910,7 +961,9 @@ export class PlayerComponent implements OnDestroy {
     effects: readonly ActiveStatusEffect[],
   ): number {
     return base + effects.reduce(
-      (total, effect) => total + (effect.statModifiers ?? [])
+      (total, effect) => total + (effect.effectRuleId === COMBAT_EFFECT_RULE_ID.BARBARIAN_RAGE_2024
+        ? []
+        : effect.statModifiers ?? [])
         .filter((modifier) => modifier.stat === stat)
         .reduce((sum, modifier) => sum + modifier.value, 0),
       0,
@@ -1100,7 +1153,7 @@ export class PlayerComponent implements OnDestroy {
         ...state,
         confirmation: {
           itemName: item.name,
-          icon: '\u2713',
+          icon: 'OK',
           quantity: 1,
           effectResult: { targetName: target.name, amount: effectRoll },
         },
@@ -1159,7 +1212,7 @@ export class PlayerComponent implements OnDestroy {
     const enemy = this.selectedEnemy();
     if (!enemy) return;
     this.battleService
-      .takeDamage(enemy.id, this.attackState().damage)
+      .takeDamage(enemy.id, this.submittedAttackDamage())
       .then(() => {
         if (version !== this.sessionVersion) return;
         this.attackState.update((state) => ({ ...state, damage: 0, mode: 'additional' }));

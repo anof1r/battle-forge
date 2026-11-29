@@ -22,7 +22,7 @@
         } @else if (effect.remainingTriggers) {
           <span class="effect-chip__meta">×{{ effect.remainingTriggers }}</span>
         }
-        @for (modifier of effect.statModifiers ?? []; track modifier.stat) {
+        @for (modifier of statModifiers(effect); track modifier.stat) {
           <span class="effect-chip__meta">
             {{ modifier.value > 0 ? '+' : '' }}{{ modifier.value }}
             {{ modifier.stat === 'armorClass' ? ('common.ac' | transloco) : ('player.sheet.speed' | transloco) }}

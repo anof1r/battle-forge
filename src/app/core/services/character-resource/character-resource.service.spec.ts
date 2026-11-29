@@ -42,14 +42,14 @@ describe('CharacterResourceService', () => {
     });
     expect(service.spend([rage], rage.id, 3).spent).toBe(false);
 
-    const unlimited = { ...rage, id: 'sneak-attack', isUnlimited: true };
+    const unlimited = { ...rage, id: 'sneak-attack', name: 'Sneak Attack', isUnlimited: true };
     expect(service.spend([unlimited], unlimited.id, 99)).toEqual({
       spent: true,
       changed: false,
       resources: [
         {
           id: 'sneak-attack',
-          name: 'Ярость',
+          name: 'Sneak Attack',
           isUnlimited: true,
           current: 0,
           max: 0,

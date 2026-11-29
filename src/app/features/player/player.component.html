@@ -168,6 +168,7 @@
           [label]="'player.effects.current' | transloco"
         ></bf-status-effect-list>
       }
+      <bf-damage-resistance-list [effects]="playerActiveEffects()" />
 
       @if (sheet().tab === 'settings') {
         <section class="player__settings player__stats-panel" role="tabpanel">
@@ -897,6 +898,18 @@
                     [value]="attackState().damage"
                     (input)="onDamageInput($event)"
                   />
+                  @if (activeRageEffect(); as rage) {
+                    @if (rageDamageBonus() > 0) {
+                      <div class="player__rage-damage-bonus" data-rage-bonus>
+                        <strong>{{ rage.customLabel }} +{{ rageDamageBonus() }}</strong>
+                        <span>
+                          {{ 'player.attack.totalDamage' | transloco }}:
+                          {{ attackState().damage }} + {{ rageDamageBonus() }} =
+                          {{ submittedAttackDamage() }}
+                        </span>
+                      </div>
+                    }
+                  }
                 </div>
                 <div class="player__attack-row">
                   <button class="player__attack-btn" [disabled]="!canAttack()" (click)="attack()">

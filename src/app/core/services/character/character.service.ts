@@ -10,7 +10,7 @@ import { normalizeCharacter } from '../../utils';
 import { CharacterResourceService } from '../character-resource/character-resource.service';
 import { CharacterSpellService } from '../character-spell/character-spell.service';
 
-const INVALID_CHARACTER_NAME = /[\/.#$\[\]\u0000-\u001f\u007f]/;
+const INVALID_CHARACTER_NAME = /[\/.#$\[\]\x00-\x1f\x7f]/;
 
 export class CharacterNameConflictError extends Error {}
 export class InvalidCharacterNameError extends Error {}

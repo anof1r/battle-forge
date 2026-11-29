@@ -720,6 +720,7 @@ export class BattleService {
       ...(options.customIcon?.trim() ? { customIcon: options.customIcon.trim() } : {}),
       ...(options.durationLabel?.trim() ? { durationLabel: options.durationLabel.trim() } : {}),
       ...(options.statModifiers?.length ? { statModifiers: options.statModifiers } : {}),
+      ...(options.effectRuleId ? { effectRuleId: options.effectRuleId } : {}),
     };
     const before: Record<string, Combatant> = {};
     const updates: Record<string, unknown> = {};

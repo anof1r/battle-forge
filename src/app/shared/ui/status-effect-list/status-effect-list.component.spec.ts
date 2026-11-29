@@ -41,6 +41,37 @@ describe('StatusEffectListComponent', () => {
     expect(fixture.nativeElement.querySelector('.effect-chip')).toHaveAttribute('aria-label', 'Poisoned');
   });
 
+  it('keeps the effect chip focused on the active effect label', () => {
+    const fixture = TestBed.createComponent(StatusEffectListComponent);
+    fixture.componentRef.setInput('effects', [{
+      id: 'rage',
+      type: 'resource-active',
+      appliedAt: 1,
+      customLabel: 'Rage',
+      effectRuleId: 'barbarian-rage-2024',
+    }]);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.effect-chip')).toHaveTextContent('Rage');
+    expect(fixture.nativeElement.querySelector('.effect-chip'))
+      .not.toHaveTextContent('Bludgeoning');
+  });
+
+  it('does not show legacy armor class modifiers for a Rage rules profile', () => {
+    const fixture = TestBed.createComponent(StatusEffectListComponent);
+    fixture.componentRef.setInput('effects', [{
+      id: 'rage',
+      type: 'resource-active',
+      appliedAt: 1,
+      customLabel: 'Rage',
+      effectRuleId: 'barbarian-rage-2024',
+      statModifiers: [{ stat: 'armorClass', value: 2 }],
+    }]);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelectorAll('.effect-chip__meta')).toHaveLength(0);
+  });
+
   it('renders an empty list without placeholder content', () => {
     const fixture = TestBed.createComponent(StatusEffectListComponent);
     fixture.detectChanges();

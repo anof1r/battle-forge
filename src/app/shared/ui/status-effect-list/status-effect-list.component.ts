@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { getStatusEffectDefinition } from '../../../core/constants/status-effect.constants';
 import { ActiveStatusEffect } from '../../../core/models/combatant.model';
+import { COMBAT_EFFECT_RULE_ID } from '../../../core/models/combat-effect-rule.model';
 
 @Component({
   selector: 'bf-status-effect-list',
@@ -27,6 +28,12 @@ export class StatusEffectListComponent {
 
   protected effectIcon(effect: ActiveStatusEffect): string {
     return effect.customIcon ?? this.definition(effect.type).icon;
+  }
+
+  protected statModifiers(effect: ActiveStatusEffect) {
+    return effect.effectRuleId === COMBAT_EFFECT_RULE_ID.BARBARIAN_RAGE_2024
+      ? []
+      : effect.statModifiers ?? [];
   }
 
   protected tooltip(effect: ActiveStatusEffect): string {

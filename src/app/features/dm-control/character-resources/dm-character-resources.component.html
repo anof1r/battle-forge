@@ -299,6 +299,13 @@
 
               @if (resourceActivatesEffect()) {
                 <label>
+                  <span>{{ 'resourceManager.specialRule' | transloco }}</span>
+                  <select [value]="resourceEffectRuleId()" (change)="setResourceEffectRule($event)">
+                    <option value="none">{{ 'resourceManager.noSpecialRule' | transloco }}</option>
+                    <option value="barbarian-rage-2024">{{ 'resourceManager.rageRule' | transloco }}</option>
+                  </select>
+                </label>
+                <label>
                   <span>{{ 'resourceManager.statModifier' | transloco }}</span>
                   <select [value]="resourceModifierStat()" (change)="setResourceModifierStat($event)">
                     <option value="none">{{ 'resourceManager.noModifier' | transloco }}</option>

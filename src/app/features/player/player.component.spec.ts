@@ -460,6 +460,51 @@ describe('PlayerComponent', () => {
     expect(component.attackState().enemyId).toBe(enemy.id);
   });
 
+  it('adds the active Rage bonus to manually entered Strength attack damage', async () => {
+    const rageName = TestBed.inject(TranslocoService)
+      .translate<string>('resourceManager.presetData.rage.name', {}, 'ru');
+    component.character.set(character({
+      class: 'Barbarian',
+      level: 4,
+      weapons: [{ name: 'Greataxe', damage: '1d12 + STR', damageType: 'slashing' }],
+      resources: [{
+        id: 'rage',
+        name: rageName,
+        description: 'Legacy Rage resource',
+        effectRuleId: 'barbarian-rage-2024',
+        current: 3,
+        max: 3,
+        recovery: 'long-rest',
+      }],
+    }));
+    component.session.update((state) => ({ ...state, loggedIn: true }));
+    component.sheet.update((state) => ({ ...state, tab: 'arena' }));
+    battle.sortedCombatants.set([{
+      ...ally,
+      activeEffects: [{
+        id: 'rage-effect',
+        type: 'resource-active',
+        appliedAt: 1,
+        resourceId: 'legacy-rage-id',
+        customLabel: rageName,
+        source: rageName,
+        statModifiers: [{ stat: 'armorClass', value: 2 }],
+      }],
+    }]);
+    battle.aliveEnemies.set([enemy]);
+    component.selectEnemy(enemy.id);
+    component.attackState.update((state) => ({ ...state, damage: 8 }));
+
+    fixture.detectChanges();
+    component.attack();
+
+    expect(fixture.nativeElement.querySelector('[data-rage-bonus]')).toHaveTextContent(`${rageName} +2`);
+    expect(fixture.nativeElement.querySelector('[data-rage-bonus]')).toHaveTextContent('8 + 2 = 10');
+    expect(component.effectiveArmorClass()).toBe(13);
+    expect(component.combatantArmorClass(battle.sortedCombatants()[0]!)).toBe(13);
+    await vi.waitFor(() => expect(battle.takeDamage).toHaveBeenCalledWith(enemy.id, 10));
+  });
+
   it('shows Russian characteristic abbreviations and the additional-attack tab', () => {
     component.character.set(character());
     component.session.update((state) => ({ ...state, loggedIn: true }));
@@ -731,6 +776,31 @@ describe('PlayerComponent', () => {
     expect(fixture.nativeElement.querySelector('bf-status-effect-list')).not.toBeNull();
   });
 
+  it('shows Rage resistances in a separate list from the active resource', () => {
+    TestBed.inject(TranslocoService).setActiveLang('en');
+    component.character.set(character());
+    component.session.update((state) => ({ ...state, loggedIn: true }));
+    battle.sortedCombatants.set([{
+      ...ally,
+      activeEffects: [{
+        id: 'rage-effect',
+        type: 'resource-active',
+        appliedAt: 1,
+        customLabel: 'Rage',
+        effectRuleId: 'barbarian-rage-2024',
+      }],
+    }]);
+
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('bf-damage-resistance-list'))
+      .toHaveTextContent('Resistances');
+    expect(fixture.nativeElement.querySelector('bf-damage-resistance-list'))
+      .toHaveTextContent('Bludgeoning, Piercing, Slashing');
+    expect(fixture.nativeElement.querySelector('bf-status-effect-list .effect-chip'))
+      .not.toHaveTextContent('Bludgeoning');
+  });
+
   it('shows the logged-in player knockout and death save progress', () => {
     component.character.set(character({ currentHp: 0 }));
     component.session.update((state) => ({ ...state, loggedIn: true }));
@@ -818,7 +888,7 @@ describe('PlayerComponent', () => {
     expect(characterService.updatePlayerHealth).not.toHaveBeenCalled();
     expect(component.inventoryState().confirmation).toMatchObject({
       itemName: healingPotion.name,
-      icon: '\u2713',
+      icon: 'OK',
       effectResult: { targetName: enemy.name, amount: 7 },
     });
   });
@@ -1269,6 +1339,7 @@ describe('PlayerComponent', () => {
             shortRestRestore: 1,
             maintenance: { enabled: true, cost: 1 },
             activeEffect: { icon: '🔥', duration: 'until-next-turn-end' },
+            effectRuleId: 'barbarian-rage-2024',
             effects: [{ kind: 'modifier', target: 'self', stat: 'armorClass', value: 2 }],
           },
         ],
@@ -1288,6 +1359,7 @@ describe('PlayerComponent', () => {
           trigger: 'turn-end',
           durationTriggers: 2,
           durationLabel: 'до конца следующего хода',
+          effectRuleId: 'barbarian-rage-2024',
           statModifiers: [{ stat: 'armorClass', value: 2 }],
         }),
       ),
@@ -1311,7 +1383,7 @@ describe('PlayerComponent', () => {
     ]);
     component.extendResourceEffect('rage');
     expect(component.character()?.ac).toBe(13);
-    expect(component.effectiveArmorClass()).toBe(15);
+    expect(component.effectiveArmorClass()).toBe(13);
 
     await vi.waitFor(() =>
       expect(battle.refreshStatusEffect).toHaveBeenCalledWith(

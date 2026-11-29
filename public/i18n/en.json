@@ -338,6 +338,7 @@
       "target": "Target",
       "bonus": "Attack bonus",
       "damage": "Damage",
+      "totalDamage": "Total damage",
       "submit": "Attack",
       "hint": "Players calculate damage manually. The number of attacks is not limited.",
       "selectEnemy": "Select an enemy to attack"
@@ -829,6 +830,9 @@
     "statModifier": "Temporary stat modifier",
     "noModifier": "No modifier",
     "modifierValue": "Modifier amount (use a negative number to reduce)",
+    "specialRule": "Rules profile",
+    "noSpecialRule": "No profile",
+    "rageRule": "Barbarian Rage (2024)",
     "untilManual": "Until manually ended",
     "untilNextTurn": "Until the end of the next turn",
     "roundCount": "Number of rounds",
@@ -855,7 +859,7 @@
     "presetData": {
       "rage": {
         "name": "Rage",
-        "description": "Resistance to bludgeoning, piercing, and slashing damage; +2 damage with Strength-based attacks; advantage on Strength checks and saving throws. You cannot cast spells or maintain concentration."
+        "description": "Resistance to bludgeoning, piercing, and slashing damage. Adds the level-based Rage Damage bonus to Strength-based weapon attacks."
       },
       "lay-on-hands": {
         "name": "Lay on Hands",

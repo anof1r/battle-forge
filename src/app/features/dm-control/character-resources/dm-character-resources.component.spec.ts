@@ -153,6 +153,7 @@ describe('DmCharacterResourcesComponent', () => {
     expect(component.resourceShortRestRestore()).toBe(1);
     expect(component.resourceActivatesEffect()).toBe(true);
     expect(component.resourceEffectDuration()).toBe('until-next-turn-end');
+    expect(component.resourceEffectRuleId()).toBe('barbarian-rage-2024');
     component.saveResource();
 
     await vi.waitFor(() => expect(characters.upsertResource).toHaveBeenCalledWith(
@@ -166,6 +167,7 @@ describe('DmCharacterResourcesComponent', () => {
         shortRestRestore: 1,
         activeEffect: { icon: '🔥', duration: 'until-next-turn-end' },
         maintenance: { enabled: true, cost: 0 },
+        effectRuleId: 'barbarian-rage-2024',
       }),
     ));
   });

@@ -1,0 +1,15 @@
+@if (resistanceSources().length > 0) {
+  <section class="damage-resistance-list" [attr.aria-label]="'player.sheet.resistances' | transloco">
+    <strong class="damage-resistance-list__label">{{ 'player.sheet.resistances' | transloco }}</strong>
+    @for (entry of resistanceSources(); track entry.id) {
+      <div class="damage-resistance-list__entry">
+        <span class="damage-resistance-list__source">{{ entry.source }}</span>
+        <span class="damage-resistance-list__types">
+          @for (resistance of entry.resistances; track resistance; let last = $last) {
+            {{ 'sceneLibrary.damageTypes.' + resistance | transloco }}{{ last ? '' : ', ' }}
+          }
+        </span>
+      </div>
+    }
+  </section>
+}
