@@ -410,7 +410,9 @@
   },
   "battleHistory": {
     "title": "Battle log ({{ count }})",
-    "empty": "Actions will appear when the battle changes."
+    "empty": "Actions will appear when the battle changes.",
+    "effectRemoved": "{{ name }}: removed {{ label }}",
+    "effectExtended": "{{ name }}: extended {{ label }}"
   },
   "initiative": {
     "confirm": "✅ Confirm initiative"

@@ -1,21 +1,16 @@
 import { generateUuid } from '../../utils/uuid.util';
-import { Injectable, computed, inject, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { tap } from 'rxjs';
+import { Injectable, inject } from '@angular/core';
 import { RealtimeDataService } from '../realtime-data/realtime-data.service';
 import { InitiativeService } from '../initiative/initiative.service';
 import { DamageCalculationService } from '../damage-calculation/damage-calculation.service';
 import {
   AvatarOwnerType,
   AvatarReference,
-  BattleAction,
   BattleRoom,
-  BattleUndoState,
   SceneCreatureStack,
   SceneTransitionMode,
 } from '../../models';
 import {
-  ActiveStatusEffect,
   Combatant,
   DeathSaves,
   StatusEffectOptions,
@@ -31,81 +26,43 @@ import {
 } from '../../constants/combatant.constants';
 import { BATTLE_ACTION_TYPE } from '../../constants/battle-action.constants';
 import {
-  getStatusEffectDefinition,
-  STATUS_EFFECT_TYPE,
   STATUS_EFFECT_TRIGGER,
-  StatusEffectTrigger,
   StatusEffectType,
 } from '../../constants/status-effect.constants';
-import { MAIN_ROOM_ID, roomPath as buildRoomPath } from '../../constants/data-paths.constants';
 import { withTimestamp } from '../../utils';
 import { EMPTY_BATTLE_ROOM } from '../../constants/battle-room.constants';
-import { ProcessedTurnEffects } from '../../models/battle-turn.model';
+import { BattleCombatantRulesService } from './battle-combatant-rules.service';
+import { BattleRoomStateService } from './battle-room-state.service';
+import { BattleStatusEffectsService } from './battle-status-effects.service';
 
 @Injectable({
   providedIn: 'root',
 })
 export class BattleService {
+  private readonly state = inject(BattleRoomStateService);
   private readonly realtimeData = inject(RealtimeDataService);
   private readonly characterService = inject(CharacterService);
   private readonly initiativeService = inject(InitiativeService);
   private readonly damageCalc = inject(DamageCalculationService);
-  private readonly roomPath = buildRoomPath(MAIN_ROOM_ID);
-  private readonly actionHistory = signal<BattleAction[]>([]);
+  private readonly combatantRules = inject(BattleCombatantRulesService);
+  private readonly statusEffects = inject(BattleStatusEffectsService);
+  private readonly roomPath = this.state.roomPath;
   private readonly roomInitialization: Promise<void>;
   private turnTransition: Promise<void> | null = null;
 
-  private readonly room = toSignal(
-    this.realtimeData.subscribe<BattleRoom>(this.roomPath).pipe(
-      tap((room) => this.actionHistory.set(room?.history ?? [])),
-    ),
-    { initialValue: null },
-  );
-
-  // --- Основные сигналы ---
-  readonly battleStatus = computed(() => this.room()?.status ?? BATTLE_STATUS.PREPARATION);
-  readonly combatants = computed(() => this.room()?.combatants ?? {});
-  readonly initiativeOrder = computed(() => this.room()?.initiativeOrder ?? []);
-  readonly currentRound = computed(() => this.room()?.currentRound ?? 1);
-  readonly currentTurnIndex = computed(() => this.room()?.currentTurnIndex ?? 0);
-  readonly history = this.actionHistory.asReadonly();
-
-  // --- Производные списки ---
-  readonly enemies = computed(() => {
-    const all = this.combatants();
-    return Object.fromEntries(
-      Object.entries(all).filter(([, c]) => c.type === COMBATANT_TYPE.ENEMY),
-    );
-  });
-
-  readonly playersInBattle = computed(() => {
-    const all = this.combatants();
-    return Object.fromEntries(
-      Object.entries(all).filter(([, c]) => c.type === COMBATANT_TYPE.PLAYER),
-    );
-  });
-
-  readonly sortedCombatants = computed(() => {
-    const map = this.combatants();
-    return this.initiativeOrder()
-      .map((id) => map[id])
-      .filter((c) => c !== undefined);
-  });
-
-  readonly sortedEnemies = computed(() => {
-    return this.sortedCombatants().filter((c) => c.type === COMBATANT_TYPE.ENEMY);
-  });
-
-  readonly aliveEnemies = computed(() => {
-    return this.sortedEnemies().filter((e) => e.status === COMBATANT_STATUS.ALIVE);
-  });
-
-  readonly currentCombatant = computed<Combatant | null>(() => {
-    const list = this.sortedCombatants();
-    return list[this.currentTurnIndex()] ?? null;
-  });
-
-  readonly canUndo = computed(() => this.history().some((entry) => entry.reversible));
+  readonly battleStatus = this.state.battleStatus;
+  readonly combatants = this.state.combatants;
+  readonly initiativeOrder = this.state.initiativeOrder;
+  readonly currentRound = this.state.currentRound;
+  readonly currentTurnIndex = this.state.currentTurnIndex;
+  readonly history = this.state.history;
+  readonly enemies = this.state.enemies;
+  readonly playersInBattle = this.state.playersInBattle;
+  readonly sortedCombatants = this.state.sortedCombatants;
+  readonly sortedEnemies = this.state.sortedEnemies;
+  readonly aliveEnemies = this.state.aliveEnemies;
+  readonly currentCombatant = this.state.currentCombatant;
+  readonly canUndo = this.state.canUndo;
 
   constructor() {
     this.roomInitialization = this.ensureRoomExists();
@@ -358,8 +315,8 @@ export class BattleService {
   async takeDamage(combatantId: string, damage: number): Promise<void> {
     const c = this.combatants()[combatantId];
     if (!c || c.status === COMBATANT_STATUS.DEAD || damage <= 0) return;
-    const damaged = this.applyDamageToCombatant(c, damage);
-    const history = this.recordAction({
+    const damaged = this.combatantRules.applyDamageToCombatant(c, damage);
+    const history = this.state.recordAction({
       type: BATTLE_ACTION_TYPE.DAMAGE,
       targetId: combatantId,
       value: damage,
@@ -407,7 +364,7 @@ export class BattleService {
   async setCurrentTurn(combatantId: string): Promise<boolean> {
     const index = this.initiativeOrder().indexOf(combatantId);
     if (index < 0) return false;
-    const history = this.recordAction({
+    const history = this.state.recordAction({
       type: BATTLE_ACTION_TYPE.INITIATIVE,
       targetId: combatantId,
       value: index,
@@ -427,7 +384,7 @@ export class BattleService {
     const nextIndex = index + direction;
     if (index < 0 || nextIndex < 0 || nextIndex >= order.length) return false;
     [order[index], order[nextIndex]] = [order[nextIndex], order[index]];
-    const history = this.recordAction({
+    const history = this.state.recordAction({
       type: BATTLE_ACTION_TYPE.INITIATIVE,
       targetId: combatantId,
       value: direction,
@@ -457,13 +414,13 @@ export class BattleService {
     const before: Record<string, Combatant> = {};
     for (const enemy of targets) {
       before[enemy.id] = enemy;
-      const damaged = this.applyDamageToCombatant(enemy, damage);
+      const damaged = this.combatantRules.applyDamageToCombatant(enemy, damage);
       updates[`combatants/${enemy.id}/currentHp`] = damaged.currentHp;
       updates[`combatants/${enemy.id}/temporaryHp`] = damaged.temporaryHp ?? 0;
       updates[`combatants/${enemy.id}/status`] = damaged.status;
       updates[`combatants/${enemy.id}/lastUpdated`] = now;
     }
-    updates['history'] = this.recordAction({
+    updates['history'] = this.state.recordAction({
       type: BATTLE_ACTION_TYPE.DAMAGE,
       targetId: 'all',
       value: damage,
@@ -487,11 +444,11 @@ export class BattleService {
     const changedPlayers: Combatant[] = [];
     for (const target of targets) {
       before[target.id] = target;
-      const damaged = this.applyDamageToCombatant(target, damage);
+      const damaged = this.combatantRules.applyDamageToCombatant(target, damage);
       updates[`combatants/${target.id}`] = { ...damaged, lastUpdated: now };
       if (damaged.type === COMBATANT_TYPE.PLAYER && damaged.playerName) changedPlayers.push(damaged);
     }
-    updates['history'] = this.recordAction({
+    updates['history'] = this.state.recordAction({
       type: BATTLE_ACTION_TYPE.DAMAGE,
       targetId: targets.map((target) => target.id).join(','),
       value: damage,
@@ -514,7 +471,7 @@ export class BattleService {
     if (!c || c.status === COMBATANT_STATUS.DEAD || amount <= 0) return;
     const newHp = this.damageCalc.applyHeal(c.currentHp, amount, c.maxHp);
     const status = newHp > 0 ? COMBATANT_STATUS.ALIVE : c.status;
-    const history = this.recordAction({
+    const history = this.state.recordAction({
       type: BATTLE_ACTION_TYPE.HEAL,
       targetId: combatantId,
       value: amount,
@@ -557,7 +514,7 @@ export class BattleService {
       updates[`combatants/${target.id}`] = { ...healed, lastUpdated: now };
       if (healed.type === COMBATANT_TYPE.PLAYER && healed.playerName) changedPlayers.push(healed);
     }
-    updates['history'] = this.recordAction({
+    updates['history'] = this.state.recordAction({
       type: BATTLE_ACTION_TYPE.HEAL,
       targetId: targets.map((target) => target.id).join(','),
       value: amount,
@@ -579,7 +536,7 @@ export class BattleService {
     const combatant = this.combatants()[combatantId];
     if (!combatant || combatant.status === COMBATANT_STATUS.DEAD) return;
     const temporaryHp = Math.max(0, Math.floor(amount));
-    const history = this.recordAction({
+    const history = this.state.recordAction({
       type: BATTLE_ACTION_TYPE.TEMP_HP,
       targetId: combatantId,
       value: temporaryHp,
@@ -633,7 +590,7 @@ export class BattleService {
       else if (deathSaves.successes >= 3) status = COMBATANT_STATUS.STABLE;
     }
 
-    const history = this.recordAction({
+    const history = this.state.recordAction({
       type: BATTLE_ACTION_TYPE.STATUS_CHANGE,
       targetId: combatantId,
       value: 0,
@@ -664,7 +621,7 @@ export class BattleService {
     if (!combatant || combatant.status === COMBATANT_STATUS.ALIVE) return false;
 
     const currentHp = Math.max(1, Math.min(combatant.maxHp, Math.floor(hp)));
-    const history = this.recordAction({
+    const history = this.state.recordAction({
       type: BATTLE_ACTION_TYPE.HEAL,
       targetId: combatantId,
       value: currentHp,
@@ -689,158 +646,25 @@ export class BattleService {
     return true;
   }
 
-  async addStatusEffect(
+  addStatusEffect(
     combatantId: string,
     type: StatusEffectType,
     options: StatusEffectOptions = {},
   ): Promise<boolean> {
-    const combatant = this.combatants()[combatantId];
-    if (!combatant || combatant.status === COMBATANT_STATUS.DEAD) return false;
-    const currentEffects = combatant.activeEffects ?? [];
-    if (
-      currentEffects.some((effect) =>
-        type === STATUS_EFFECT_TYPE.RESOURCE_ACTIVE
-          ? effect.type === type && effect.resourceId === options.resourceId
-          : effect.type === type,
-      )
-    ) return false;
-
-    const definition = getStatusEffectDefinition(type);
-    const damagePerTrigger = Math.max(0, Math.floor(options.damagePerTrigger ?? 0));
-    const durationTriggers = Math.max(0, Math.floor(options.durationTriggers ?? 0));
-    const hasTurnBehavior = damagePerTrigger > 0 || durationTriggers > 0;
-    const effect: ActiveStatusEffect = {
-      id: `effect_${generateUuid()}`,
-      type,
-      appliedAt: Date.now(),
-      ...(damagePerTrigger > 0 ? { damagePerTrigger } : {}),
-      ...(hasTurnBehavior
-        ? { trigger: options.trigger ?? STATUS_EFFECT_TRIGGER.TURN_START }
-        : {}),
-      ...(durationTriggers > 0 ? { remainingTriggers: durationTriggers } : {}),
-      ...(options.source?.trim() ? { source: options.source.trim() } : {}),
-      ...(options.concentrationSourceId
-        ? { concentrationSourceId: options.concentrationSourceId }
-        : {}),
-      ...(options.saveAbility?.trim() ? { saveAbility: options.saveAbility.trim() } : {}),
-      ...((options.saveDc ?? 0) > 0 ? { saveDc: Math.floor(options.saveDc!) } : {}),
-      ...(options.notes?.trim() ? { notes: options.notes.trim() } : {}),
-      ...(options.resourceId?.trim() ? { resourceId: options.resourceId.trim() } : {}),
-      ...(options.customLabel?.trim() ? { customLabel: options.customLabel.trim() } : {}),
-      ...(options.customIcon?.trim() ? { customIcon: options.customIcon.trim() } : {}),
-      ...(options.durationLabel?.trim() ? { durationLabel: options.durationLabel.trim() } : {}),
-      ...(options.statModifiers?.length ? { statModifiers: options.statModifiers } : {}),
-      ...(options.effectRuleId ? { effectRuleId: options.effectRuleId } : {}),
-    };
-    const before: Record<string, Combatant> = {};
-    const updates: Record<string, unknown> = {};
-    if (options.concentrationSourceId) {
-      for (const candidate of Object.values(this.combatants())) {
-        const effects = candidate.activeEffects ?? [];
-        const filtered = effects.filter(
-          (active) => active.concentrationSourceId !== options.concentrationSourceId,
-        );
-        if (filtered.length === effects.length) continue;
-        before[candidate.id] = candidate;
-        updates[`combatants/${candidate.id}/activeEffects`] =
-          filtered.length > 0 ? filtered : null;
-        updates[`combatants/${candidate.id}/lastUpdated`] = Date.now();
-      }
-    }
-    before[combatantId] ??= combatant;
-    const targetEffects = options.concentrationSourceId
-      ? currentEffects.filter(
-          (active) => active.concentrationSourceId !== options.concentrationSourceId,
-        )
-      : currentEffects;
-    updates[`combatants/${combatantId}/activeEffects`] = [...targetEffects, effect];
-    updates[`combatants/${combatantId}/lastUpdated`] = Date.now();
-    updates['history'] = this.recordAction({
-      type: BATTLE_ACTION_TYPE.STATUS_CHANGE,
-      targetId: combatantId,
-      value: 0,
-      description: `${combatant.name}: ${effect.customLabel ?? definition.label}`,
-      undoState: { combatants: before },
-    });
-    updates['lastUpdated'] = Date.now();
-    await this.realtimeData.update(this.roomPath, updates);
-    return true;
+    return this.statusEffects.addStatusEffect(combatantId, type, options);
   }
 
-  async removeStatusEffect(combatantId: string, effectId: string): Promise<boolean> {
-    const combatant = this.combatants()[combatantId];
-    if (!combatant) return false;
-    const currentEffects = combatant.activeEffects ?? [];
-    const removed = currentEffects.find((effect) => effect.id === effectId);
-    if (!removed) return false;
-
-    const before: Record<string, Combatant> = {};
-    const updates: Record<string, unknown> = {};
-    for (const candidate of Object.values(this.combatants())) {
-      const effects = candidate.activeEffects ?? [];
-      const filtered = removed.concentrationSourceId
-        ? effects.filter(
-            (effect) => effect.concentrationSourceId !== removed.concentrationSourceId,
-          )
-        : candidate.id === combatantId
-          ? effects.filter((effect) => effect.id !== effectId)
-          : effects;
-      if (filtered.length === effects.length) continue;
-      before[candidate.id] = candidate;
-      updates[`combatants/${candidate.id}/activeEffects`] = filtered.length > 0 ? filtered : null;
-      updates[`combatants/${candidate.id}/lastUpdated`] = Date.now();
-    }
-    const definition = getStatusEffectDefinition(removed.type);
-    updates['history'] = this.recordAction({
-      type: BATTLE_ACTION_TYPE.STATUS_CHANGE,
-      targetId: combatantId,
-      value: 0,
-      description: `${combatant.name}: снят ${removed.customLabel ?? definition.label}`,
-      undoState: { combatants: before },
-    });
-    updates['lastUpdated'] = Date.now();
-    await this.realtimeData.update(this.roomPath, updates);
-    return true;
+  removeStatusEffect(combatantId: string, effectId: string): Promise<boolean> {
+    return this.statusEffects.removeStatusEffect(combatantId, effectId);
   }
 
-  async refreshStatusEffect(
+  refreshStatusEffect(
     combatantId: string,
     effectId: string,
     durationTriggers: number,
     durationLabel?: string,
   ): Promise<boolean> {
-    const combatant = this.combatants()[combatantId];
-    if (!combatant) return false;
-    const currentEffects = combatant.activeEffects ?? [];
-    const effect = currentEffects.find((candidate) => candidate.id === effectId);
-    if (!effect) return false;
-
-    const remainingTriggers = Math.max(1, Math.floor(durationTriggers));
-    const activeEffects = currentEffects.map((candidate) =>
-      candidate.id === effectId
-        ? {
-            ...candidate,
-            trigger: candidate.trigger ?? STATUS_EFFECT_TRIGGER.TURN_END,
-            remainingTriggers,
-            ...(durationLabel?.trim() ? { durationLabel: durationLabel.trim() } : {}),
-          }
-        : candidate,
-    );
-    const label = effect.customLabel ?? getStatusEffectDefinition(effect.type).label;
-    const history = this.recordAction({
-      type: BATTLE_ACTION_TYPE.STATUS_CHANGE,
-      targetId: combatantId,
-      value: 0,
-      description: `${combatant.name}: продлён ${label}`,
-      undoState: { combatants: { [combatantId]: combatant } },
-    });
-    await this.realtimeData.update(this.roomPath, {
-      [`combatants/${combatantId}/activeEffects`]: activeEffects,
-      [`combatants/${combatantId}/lastUpdated`]: Date.now(),
-      history,
-      lastUpdated: Date.now(),
-    });
-    return true;
+    return this.statusEffects.refreshStatusEffect(combatantId, effectId, durationTriggers, durationLabel);
   }
 
   nextTurn(): Promise<void> {
@@ -852,7 +676,7 @@ export class BattleService {
   }
 
   async undoLastAction(): Promise<void> {
-    const currentHistory = this.currentHistory();
+    const currentHistory = this.state.currentHistory();
     const last = currentHistory.at(-1);
     if (!last?.reversible) return;
     const remaining = currentHistory.slice(0, -1);
@@ -887,7 +711,7 @@ export class BattleService {
           );
         }
       }
-      this.actionHistory.set(remaining);
+      this.state.setHistory(remaining);
       return;
     }
 
@@ -907,7 +731,7 @@ export class BattleService {
         combatant.temporaryHp ?? 0,
       );
     }
-    this.actionHistory.set(remaining);
+    this.state.setHistory(remaining);
   }
 
   async endBattle(): Promise<void> {
@@ -919,7 +743,7 @@ export class BattleService {
 
   async resetScene(): Promise<void> {
     await this.realtimeData.set(this.roomPath, withTimestamp(EMPTY_BATTLE_ROOM));
-    this.actionHistory.set([]);
+    this.state.setHistory([]);
   }
 
   async finishScene(mode: SceneTransitionMode = 'preserve'): Promise<void> {
@@ -967,11 +791,11 @@ export class BattleService {
         await this.characterService.completeLongRest(player.playerName, player.maxHp);
       }
     }
-    this.actionHistory.set([]);
+    this.state.setHistory([]);
   }
 
   private async advanceTurn(): Promise<void> {
-    const room = this.room();
+    const room = this.state.room();
     if (!room || room.status !== BATTLE_STATUS.BATTLE || room.initiativeOrder.length === 0) {
       return;
     }
@@ -982,7 +806,7 @@ export class BattleService {
     const currentId = room.initiativeOrder[room.currentTurnIndex];
     const current = currentId ? combatants[currentId] : undefined;
     if (current && current.status !== COMBATANT_STATUS.DEAD) {
-      const processed = this.processTurnEffects(current, STATUS_EFFECT_TRIGGER.TURN_END);
+      const processed = this.combatantRules.processTurnEffects(current, STATUS_EFFECT_TRIGGER.TURN_END);
       if (processed.changed) {
         combatants[current.id] = processed.combatant;
         updates[`combatants/${current.id}`] = processed.combatant;
@@ -1000,13 +824,13 @@ export class BattleService {
       const candidate = combatants[candidateId];
       if (!candidate || candidate.status === COMBATANT_STATUS.DEAD) continue;
 
-      const processed = this.processTurnEffects(candidate, STATUS_EFFECT_TRIGGER.TURN_START);
+      const processed = this.combatantRules.processTurnEffects(candidate, STATUS_EFFECT_TRIGGER.TURN_START);
       if (processed.changed) {
         combatants[candidate.id] = processed.combatant;
         updates[`combatants/${candidate.id}`] = processed.combatant;
         this.trackChangedPlayerHp(candidate, processed.combatant, changedPlayerHp);
       }
-      if (this.canTakeTurn(processed.combatant)) {
+      if (this.combatantRules.canTakeTurn(processed.combatant)) {
         nextIndex = candidateIndex;
         nextRound = room.currentRound + Math.floor(absoluteIndex / orderLength);
         break;
@@ -1020,7 +844,7 @@ export class BattleService {
       updates['currentRound'] = nextRound;
     }
     updates['lastUpdated'] = Date.now();
-    updates['history'] = this.recordAction({
+    updates['history'] = this.state.recordAction({
       type: BATTLE_ACTION_TYPE.TURN,
       targetId: nextIndex === null ? '' : room.initiativeOrder[nextIndex],
       value: nextRound,
@@ -1039,108 +863,6 @@ export class BattleService {
     for (const [playerName, hp] of changedPlayerHp) {
       await this.characterService.updatePlayerHp(playerName, hp);
     }
-  }
-
-  private processTurnEffects(
-    combatant: Combatant,
-    trigger: StatusEffectTrigger,
-  ): ProcessedTurnEffects {
-    const effects = combatant.activeEffects ?? [];
-    if (effects.length === 0) return { combatant, changed: false };
-
-    let updated = combatant;
-    let changed = false;
-    const activeEffects: ActiveStatusEffect[] = [];
-    for (const effect of effects) {
-      const shouldProcess =
-        effect.trigger === trigger &&
-        ((effect.damagePerTrigger ?? 0) > 0 || effect.remainingTriggers !== undefined);
-      if (!shouldProcess) {
-        activeEffects.push(effect);
-        continue;
-      }
-
-      changed = true;
-      if ((effect.damagePerTrigger ?? 0) > 0 && updated.status !== COMBATANT_STATUS.DEAD) {
-        updated = this.applyDamageToCombatant(updated, effect.damagePerTrigger ?? 0);
-      }
-      if (effect.remainingTriggers === undefined || effect.remainingTriggers > 1) {
-        activeEffects.push(
-          effect.remainingTriggers === undefined
-            ? effect
-            : { ...effect, remainingTriggers: effect.remainingTriggers - 1 },
-        );
-      }
-    }
-
-    const processed: Combatant = {
-      ...updated,
-      lastUpdated: Date.now(),
-    };
-    if (activeEffects.length > 0) processed.activeEffects = activeEffects;
-    else delete processed.activeEffects;
-    return { combatant: processed, changed };
-  }
-
-  private applyDamageToCombatant(combatant: Combatant, damage: number): Combatant {
-    if (damage <= 0 || combatant.status === COMBATANT_STATUS.DEAD) return combatant;
-
-    const temporaryHp = Math.max(0, combatant.temporaryHp ?? 0);
-    const absorbed = Math.min(temporaryHp, damage);
-    const remainingDamage = damage - absorbed;
-    const afterTemporaryHp = temporaryHp - absorbed;
-    if (remainingDamage <= 0) {
-      return { ...combatant, temporaryHp: afterTemporaryHp };
-    }
-
-    if (
-      combatant.type === COMBATANT_TYPE.PLAYER &&
-      (combatant.currentHp === 0 ||
-        combatant.status === COMBATANT_STATUS.DOWNED ||
-        combatant.status === COMBATANT_STATUS.STABLE)
-    ) {
-      const deathSaves =
-        combatant.status === COMBATANT_STATUS.STABLE
-          ? { successes: 0, failures: 1 }
-          : {
-              successes: combatant.deathSaves?.successes ?? 0,
-              failures: Math.min(3, (combatant.deathSaves?.failures ?? 0) + 1),
-            };
-      return {
-        ...combatant,
-        temporaryHp: afterTemporaryHp,
-        currentHp: 0,
-        status:
-          deathSaves.failures >= 3 ? COMBATANT_STATUS.DEAD : COMBATANT_STATUS.DOWNED,
-        deathSaves,
-      };
-    }
-
-    const currentHp = this.damageCalc.applyDamage(combatant.currentHp, remainingDamage);
-    if (currentHp > 0) return { ...combatant, currentHp, temporaryHp: afterTemporaryHp };
-    if (combatant.type === COMBATANT_TYPE.ENEMY) {
-      return {
-        ...combatant,
-        currentHp: 0,
-        temporaryHp: afterTemporaryHp,
-        status: COMBATANT_STATUS.DEAD,
-      };
-    }
-    return {
-      ...combatant,
-      currentHp: 0,
-      temporaryHp: afterTemporaryHp,
-      status: COMBATANT_STATUS.DOWNED,
-      deathSaves: { successes: 0, failures: 0 },
-    };
-  }
-
-  private canTakeTurn(combatant: Combatant): boolean {
-    return (
-      combatant.status === COMBATANT_STATUS.ALIVE ||
-      (combatant.type === COMBATANT_TYPE.PLAYER &&
-        combatant.status === COMBATANT_STATUS.DOWNED)
-    );
   }
 
   private trackChangedPlayerHp(
@@ -1171,23 +893,4 @@ export class BattleService {
     await this.realtimeData.update(this.roomPath, withTimestamp({ initiativeOrder: order }));
   }
 
-  private currentHistory(): BattleAction[] {
-    return this.actionHistory();
-  }
-
-  private recordAction(
-    action: Omit<BattleAction, 'id' | 'timestamp' | 'reversible'> & {
-      undoState: BattleUndoState;
-    },
-  ): BattleAction[] {
-    const entry: BattleAction = {
-      id: generateUuid(),
-      timestamp: Date.now(),
-      reversible: true,
-      ...action,
-    };
-    const history = [...this.currentHistory().slice(-49), entry];
-    this.actionHistory.set(history);
-    return history;
-  }
 }
