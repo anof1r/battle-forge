@@ -28,6 +28,7 @@ export class BattleStatusEffectsService {
     if (!combatant || combatant.status === COMBATANT_STATUS.DEAD) return false;
     const currentEffects = combatant.activeEffects ?? [];
     if (
+      type !== STATUS_EFFECT_TYPE.BUFF &&
       currentEffects.some((effect) =>
         type === STATUS_EFFECT_TYPE.RESOURCE_ACTIVE
           ? effect.type === type && effect.resourceId === options.resourceId

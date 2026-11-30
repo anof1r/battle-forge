@@ -30,6 +30,21 @@ describe('StatusEffectListComponent', () => {
     expect(chips[1]).toHaveClass('effect-chip--blessed');
   });
 
+  it('shows the selected ability score for a stat modifier', () => {
+    const fixture = TestBed.createComponent(StatusEffectListComponent);
+    fixture.componentRef.setInput('effects', [{
+      id: 'strength-buff',
+      type: 'buff',
+      appliedAt: 1,
+      customLabel: 'Potion of Strength',
+      statModifiers: [{ stat: 'str', value: 2 }],
+    }]);
+
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.effect-chip__meta')).toHaveTextContent('+2 Сила');
+  });
+
   it('updates labels when the language changes without a new battle snapshot', () => {
     const fixture = TestBed.createComponent(StatusEffectListComponent);
     fixture.componentRef.setInput('effects', [{ id: 'poison', type: 'poisoned', appliedAt: 1 }]);

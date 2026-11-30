@@ -25,7 +25,7 @@
         @for (modifier of statModifiers(effect); track modifier.stat) {
           <span class="effect-chip__meta">
             {{ modifier.value > 0 ? '+' : '' }}{{ modifier.value }}
-            {{ modifier.stat === 'armorClass' ? ('common.ac' | transloco) : ('player.sheet.speed' | transloco) }}
+            {{ statLabel(modifier.stat) }}
           </span>
         }
         @if (effect.concentrationSourceId) {

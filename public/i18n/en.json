@@ -199,6 +199,23 @@
     "resetTitle": "Full reset",
     "resetHint": "Removes the current scene. Use the actions above to finish the scene normally."
   },
+  "dmBuffs": {
+    "title": "Buffs",
+    "hint": "Apply a temporary stat bonus with a source label",
+    "player": "Player",
+    "selectPlayer": "Select player",
+    "source": "Source label",
+    "sourcePlaceholder": "Potion of Agility",
+    "stat": "Stat",
+    "value": "Bonus or penalty",
+    "duration": "Duration in turns (0 = manual)",
+    "apply": "Apply buff",
+    "applying": "Applying...",
+    "turns": "{{ count }} turns",
+    "duplicate": "This buff is already active.",
+    "error": "Could not apply the buff.",
+    "stats": { "str": "Strength", "dex": "Dexterity", "con": "Constitution", "int": "Intelligence", "wis": "Wisdom", "cha": "Charisma", "armorClass": "Armor Class", "speed": "Speed" }
+  },
   "dm": {
     "navigationLabel": "Dungeon Master workspace",
     "tabs": {
@@ -507,6 +524,7 @@
       "save": "Saving throw: {{ ability }}, DC {{ dc }}"
     },
     "effects": {
+      "buff": { "label": "Buff", "description": "Temporary stat modifier." },
       "poisoned": {
         "label": "Poisoned",
         "description": "Poison weakens the creature."

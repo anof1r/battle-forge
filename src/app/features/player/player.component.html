@@ -221,7 +221,10 @@
                         [attr.title]="'character.stats.' + stat.key + '.name' | transloco"
                         >{{ 'character.stats.' + stat.key + '.short' | transloco }}</span
                       >
-                      <span class="player__stat-value">{{ getStatValue(stat.key) }}</span>
+                      <span class="player__stat-value" [attr.data-stat-value]="stat.key">{{ getStatValue(stat.key) }}</span>
+                      @if (statModifierSummary(stat.key, playerActiveEffects()); as modifier) {
+                        <small class="player__stat-effect" [attr.data-stat-effect]="stat.key">{{ modifier }}</small>
+                      }
                       <span class="player__stat-mod">{{ getStatModString(stat.key) }}</span>
                     </div>
                   }

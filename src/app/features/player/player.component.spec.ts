@@ -806,6 +806,44 @@ describe('PlayerComponent', () => {
       .not.toHaveTextContent('Bludgeoning');
   });
 
+  it('shows temporary ability score buffs on the character sheet', () => {
+    component.character.set(character());
+    component.session.update((state) => ({ ...state, loggedIn: true }));
+    battle.sortedCombatants.set([{
+      ...ally,
+      activeEffects: [{
+        id: 'agility-buff',
+        type: 'buff',
+        appliedAt: 1,
+        customLabel: 'Potion of Agility',
+        statModifiers: [{ stat: 'dex', value: 2 }],
+      }],
+    }]);
+
+    expect(component.getStatValue('dex')).toBe(character().stats.dex + 2);
+  });
+
+  it('shows the source of a temporary ability score modifier beside that stat', () => {
+    component.session.update((state) => ({ ...state, loggedIn: true }));
+    component.character.set(character());
+    battle.sortedCombatants.set([{
+      ...ally,
+      activeEffects: [{
+        id: 'strength-buff',
+        type: 'buff',
+        appliedAt: 1,
+        customLabel: 'Potion of Strength',
+        statModifiers: [{ stat: 'str', value: 2 }],
+      }],
+    }]);
+
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('[data-stat-value="str"]')).toHaveTextContent('10');
+    expect(fixture.nativeElement.querySelector('[data-stat-effect="str"]'))
+      .toHaveTextContent('+2 · Potion of Strength');
+  });
+
   it('shows the logged-in player knockout and death save progress', () => {
     component.character.set(character({ currentHp: 0 }));
     component.session.update((state) => ({ ...state, loggedIn: true }));

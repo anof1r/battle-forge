@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { getStatusEffectDefinition } from '../../../core/constants/status-effect.constants';
 import { ActiveStatusEffect } from '../../../core/models/combatant.model';
+import { GameEffectStat } from '../../../core/models/game-effect.model';
 import { COMBAT_EFFECT_RULE_ID } from '../../../core/models/combat-effect-rule.model';
 
 @Component({
@@ -34,6 +35,12 @@ export class StatusEffectListComponent {
     return effect.effectRuleId === COMBAT_EFFECT_RULE_ID.BARBARIAN_RAGE_2024
       ? []
       : effect.statModifiers ?? [];
+  }
+
+  protected statLabel(stat: GameEffectStat): string {
+    if (stat === 'armorClass') return this.i18n.translate('common.ac');
+    if (stat === 'speed') return this.i18n.translate('player.sheet.speed');
+    return this.i18n.translate(`character.stats.${stat}.name`);
   }
 
   protected tooltip(effect: ActiveStatusEffect): string {

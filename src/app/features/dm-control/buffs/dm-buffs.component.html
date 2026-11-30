@@ -1,0 +1,40 @@
+<section class="dm-section dm-section--buffs">
+  <h3 class="dm-section__title">{{ 'dmBuffs.title' | transloco }}</h3>
+  <div class="dm-effects-panel">
+    <div class="dm-effect-rules dm-buffs-form">
+      <label class="field">
+        <span class="field__label">{{ 'dmBuffs.player' | transloco }}</span>
+        <select class="field__input" [value]="selectedTargetId()" (change)="selectedTargetId.set($any($event.target).value)">
+          <option value="">{{ 'dmBuffs.selectPlayer' | transloco }}</option>
+          @for (player of players(); track player.id) {
+            <option [value]="player.id">{{ player.name }}</option>
+          }
+        </select>
+      </label>
+      <label class="field">
+        <span class="field__label">{{ 'dmBuffs.source' | transloco }}</span>
+        <input class="field__input" [value]="label()" (input)="label.set($any($event.target).value)" [placeholder]="'dmBuffs.sourcePlaceholder' | transloco" />
+      </label>
+      <label class="field">
+        <span class="field__label">{{ 'dmBuffs.stat' | transloco }}</span>
+        <select class="field__input" [ngModel]="selectedStat()" (ngModelChange)="selectedStat.set($event)">
+          @for (stat of ['str', 'dex', 'con', 'int', 'wis', 'cha', 'armorClass', 'speed']; track stat) {
+            <option [value]="stat">{{ ('dmBuffs.stats.' + stat) | transloco }}</option>
+          }
+        </select>
+      </label>
+      <label class="field">
+        <span class="field__label">{{ 'dmBuffs.value' | transloco }}</span>
+        <input class="field__input" type="number" step="1" [value]="value()" (input)="value.set(+$any($event.target).value)" />
+      </label>
+      <label class="field">
+        <span class="field__label">{{ 'dmBuffs.duration' | transloco }}</span>
+        <input class="field__input" type="number" min="0" step="1" [value]="duration()" (input)="duration.set(+$any($event.target).value)" />
+      </label>
+    </div>
+    @if (error()) { <p class="dm-error" role="alert">{{ error() }}</p> }
+    <button class="dm-btn dm-btn--primary" [disabled]="!canApply() || pending()" (click)="applyBuff()">
+      {{ (pending() ? 'dmBuffs.applying' : 'dmBuffs.apply') | transloco }}
+    </button>
+  </div>
+</section>

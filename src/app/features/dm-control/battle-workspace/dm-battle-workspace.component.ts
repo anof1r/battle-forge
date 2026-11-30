@@ -24,8 +24,9 @@ import { DmHpControlComponent } from '../hp-control/dm-hp-control.component';
 import { DmInitiativeComponent } from '../initiative/dm-initiative.component';
 import { DmStatusEffectsComponent } from '../status-effects/dm-status-effects.component';
 import { DmResistancesComponent } from '../resistances/dm-resistances.component';
+import { DmBuffsComponent } from '../buffs/dm-buffs.component';
 
-type BattleTool = 'controls' | 'participants' | 'effects' | 'resistances' | 'history';
+type BattleTool = 'controls' | 'participants' | 'effects' | 'resistances' | 'buffs' | 'history';
 
 @Component({
   selector: 'app-dm-battle-workspace',
@@ -42,6 +43,7 @@ type BattleTool = 'controls' | 'participants' | 'effects' | 'resistances' | 'his
     DmInitiativeComponent,
     DmStatusEffectsComponent,
     DmResistancesComponent,
+    DmBuffsComponent,
   ],
   templateUrl: './dm-battle-workspace.component.html',
   styleUrl: './dm-battle-workspace.component.scss',
@@ -85,6 +87,7 @@ export class DmBattleWorkspaceComponent {
     { id: 'participants', icon: '♟', title: 'dmBattle.participants', hint: 'dmBattle.participantsHint' },
     { id: 'effects', icon: '✦', title: 'dmBattle.effects', hint: 'dmBattle.effectsHint' },
     { id: 'resistances', icon: 'R', title: 'dmBattle.resistances', hint: 'dmBattle.resistancesHint' },
+    { id: 'buffs', icon: '+', title: 'dmBuffs.title', hint: 'dmBuffs.hint' },
     { id: 'history', icon: '↶', title: 'dmBattle.history', hint: 'dmBattle.historyHint' },
   ] as const;
   readonly toolTitle = computed(

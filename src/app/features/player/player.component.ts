@@ -31,6 +31,7 @@ import {
 import { LssCharacterSheet } from '../../core/models/lss-character.model';
 import { CharacterSkill, CharacterStatKey } from '../../core/models/character-skill.model';
 import { InventoryItem } from '../../core/models/inventory-item.model';
+import { GameEffectStat } from '../../core/models/game-effect.model';
 import { ActiveStatusEffect, Combatant, SpellData } from '../../core/models/combatant.model';
 import { COMBATANT_STATUS, COMBATANT_TYPE } from '../../core/constants/combatant.constants';
 import { StatusEffectListComponent } from '../../shared/ui/status-effect-list/status-effect-list.component';
@@ -503,7 +504,10 @@ export class PlayerComponent implements OnDestroy {
   getStatValue(stat: string): number {
     const char = this.character();
     if (!char) return 0;
-    return char.stats[stat as keyof typeof char.stats] ?? 0;
+    const base = char.stats[stat as keyof typeof char.stats] ?? 0;
+    return base + this.playerActiveEffects().reduce((sum, effect) => sum +
+      (effect.statModifiers ?? []).filter((modifier) => modifier.stat === stat)
+        .reduce((total, modifier) => total + modifier.value, 0), 0);
   }
 
   getStatModString(stat: string): string {
@@ -937,8 +941,8 @@ export class PlayerComponent implements OnDestroy {
     );
   }
 
-  private statModifierSummary(
-    stat: 'armorClass' | 'speed',
+  protected statModifierSummary(
+    stat: GameEffectStat,
     effects: readonly ActiveStatusEffect[],
   ): string | null {
     const modifiers = effects.flatMap((effect) =>

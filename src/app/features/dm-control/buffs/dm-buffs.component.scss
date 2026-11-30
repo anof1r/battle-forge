@@ -1,0 +1,55 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.dm-effects-panel {
+  display: grid;
+  gap: var(--bf-space-3);
+}
+
+.dm-buffs-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--bf-space-3);
+}
+
+.field {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--bf-space-1);
+}
+
+.field__label {
+  color: #d3c5ad;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.field__input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #806534;
+  border-radius: var(--bf-radius-sm);
+  background: #090705;
+  color: #fff0c7;
+  font-family: inherit;
+  font-size: 0.9rem;
+}
+
+.field__input:focus-visible {
+  border-color: #c9a84c;
+  outline: 2px solid rgba(241, 196, 15, 0.28);
+  outline-offset: 1px;
+}
+
+@media (max-width: 480px) {
+  .dm-buffs-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

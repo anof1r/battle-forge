@@ -19,6 +19,7 @@ export const STATUS_EFFECT_TYPE = {
   DEAFENED: 'deafened',
   PETRIFIED: 'petrified',
   RESOURCE_ACTIVE: 'resource-active',
+  BUFF: 'buff',
 } as const;
 
 export type StatusEffectType = (typeof STATUS_EFFECT_TYPE)[keyof typeof STATUS_EFFECT_TYPE];
@@ -189,6 +190,14 @@ export const STATUS_EFFECT_DEFINITIONS: readonly StatusEffectDefinition[] = [
     label: 'Активный ресурс',
     icon: '⚡',
     description: 'Активная способность или классовый ресурс персонажа.',
+    beneficial: true,
+    damageCapable: false,
+  },
+  {
+    type: STATUS_EFFECT_TYPE.BUFF,
+    label: 'Бафф',
+    icon: '✦',
+    description: 'Временное изменение характеристики.',
     beneficial: true,
     damageCapable: false,
   },

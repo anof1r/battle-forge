@@ -1,7 +1,8 @@
 import { STATUS_EFFECT_TYPE, StatusEffectType } from '../constants/status-effect.constants';
+import { CharacterStatKey } from './character-skill.model';
 
 export type GameEffectTarget = 'self' | 'selected';
-export type GameEffectStat = 'armorClass' | 'speed';
+export type GameEffectStat = 'armorClass' | 'speed' | CharacterStatKey;
 export interface GameEffectModifier {
   stat: GameEffectStat;
   value: number;
@@ -24,7 +25,7 @@ export function normalizeGameEffects(value: unknown): GameEffectDefinition[] {
       return candidate['damageType'] === undefined || typeof candidate['damageType'] === 'string';
     }
     if (candidate['kind'] === 'modifier') {
-      return (candidate['stat'] === 'armorClass' || candidate['stat'] === 'speed') &&
+      return (['armorClass', 'speed', 'str', 'dex', 'con', 'int', 'wis', 'cha'].includes(candidate['stat'] as string)) &&
         typeof candidate['value'] === 'number' && Number.isSafeInteger(candidate['value']) &&
         candidate['value'] !== 0;
     }

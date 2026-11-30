@@ -221,6 +221,12 @@
   font-size: 1.8rem;
   font-weight: 700;
 }
+.player__stat-effect {
+  color: var(--bf-gold);
+  font-size: 0.65rem;
+  line-height: 1.25;
+  text-align: center;
+}
 .player__stat-mod {
   color: var(--bf-gold);
   font-weight: 700;
