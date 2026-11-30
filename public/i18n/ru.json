@@ -262,7 +262,7 @@
     "rollingInitiative": "Бросаем инициативу…",
     "battleEnded": "Бой завершён.",
     "playerEffects": "Эффекты игроков",
-    "toHit": "Бонус атаки"
+    "toHit": "Бонус к попаданию"
   },
   "player": {
     "login": {
@@ -289,7 +289,7 @@
       "noResistances": "Сопротивления отсутствуют",
       "otherResistances": "Прочие",
       "weapons": "Оружие",
-      "attackBonus": "Бонус к атаке {{ bonus }}",
+      "attackBonus": "Бонус к попаданию {{ bonus }}",
       "inventory": "Инвентарь"
     },
     "resources": {
@@ -358,7 +358,7 @@
       "mainHit": "Основной удар",
       "additionalShort": "Доп. удар",
       "target": "Цель",
-      "bonus": "Бонус атаки",
+      "bonus": "Бонус к попаданию",
       "damage": "Урон (число)",
       "totalDamage": "Итоговый урон",
       "submit": "Атаковать",
@@ -669,7 +669,7 @@
     "weaponNamePlaceholder": "Короткий меч",
     "damageTypePlaceholder": "колющий",
     "attackTypePlaceholder": "Ближняя атака",
-    "chooseAttackBonus": "Выберите бонус атаки",
+    "chooseAttackBonus": "Выберите бонус к попаданию",
     "chooseDamageDice": "Выберите кость",
     "chooseDamageType": "Выберите тип урона",
     "chooseAttackType": "Выберите тип атаки",
@@ -941,7 +941,7 @@
       "weaponTitle": "Твой шаблон атаки",
       "weaponHint": "Потом добавляется мобу",
       "creatureHint": "Сразу станет шаблоном сцены",
-      "attackBonusNote": "Бонус атаки зависит от характеристик конкретного моба, поэтому его можно задать здесь или поправить после добавления оружия существу.",
+      "attackBonusNote": "Бонус к попаданию зависит от характеристик конкретного моба, поэтому его можно задать здесь или поправить после добавления оружия существу.",
       "attacks": "Перевод атак и оружия",
       "abilities": "Перевод способностей"
     },
@@ -959,7 +959,7 @@
       "damageDie": "Кость урона",
       "damageType": "Тип урона",
       "higherLevels": "На больших уровнях",
-      "attackBonus": "Бонус атаки моба",
+      "attackBonus": "Бонус к попаданию моба",
       "properties": "Свойства",
       "extraText": "Дополнительный текст",
       "resistances": "Сопротивления через запятую"

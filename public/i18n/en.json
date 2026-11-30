@@ -262,7 +262,7 @@
     "rollingInitiative": "Rolling initiative…",
     "battleEnded": "The battle has ended.",
     "playerEffects": "Player effects",
-    "toHit": "To Hit"
+    "toHit": "To-hit bonus"
   },
   "player": {
     "login": {
@@ -289,7 +289,7 @@
       "noResistances": "No resistances",
       "otherResistances": "Other",
       "weapons": "Weapons",
-      "attackBonus": "Attack bonus {{ bonus }}",
+      "attackBonus": "To-hit bonus {{ bonus }}",
       "inventory": "Inventory"
     },
     "resources": {
@@ -358,7 +358,7 @@
       "mainHit": "Main attack",
       "additionalShort": "Additional attack",
       "target": "Target",
-      "bonus": "Attack bonus",
+      "bonus": "To-hit bonus",
       "damage": "Damage (number)",
       "totalDamage": "Total damage",
       "submit": "Attack",
@@ -669,7 +669,7 @@
     "weaponNamePlaceholder": "Shortsword",
     "damageTypePlaceholder": "piercing",
     "attackTypePlaceholder": "Melee attack",
-    "chooseAttackBonus": "Select attack bonus",
+    "chooseAttackBonus": "Select to-hit bonus",
     "chooseDamageDice": "Select dice",
     "chooseDamageType": "Select damage type",
     "chooseAttackType": "Select attack type",
@@ -941,7 +941,7 @@
       "weaponTitle": "Your attack template",
       "weaponHint": "It can then be added to a creature",
       "creatureHint": "It immediately becomes a scene template",
-      "attackBonusNote": "The attack bonus depends on the creature's attributes. Set it here or adjust it after adding the weapon.",
+      "attackBonusNote": "The to-hit bonus depends on the creature's attributes. Set it here or adjust it after adding the weapon.",
       "attacks": "Translate attacks and weapons",
       "abilities": "Translate abilities"
     },
@@ -959,7 +959,7 @@
       "damageDie": "Damage dice",
       "damageType": "Damage type",
       "higherLevels": "At higher levels",
-      "attackBonus": "Creature attack bonus",
+      "attackBonus": "Creature to-hit bonus",
       "properties": "Properties",
       "extraText": "Additional text",
       "resistances": "Comma-separated resistances"

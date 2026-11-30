@@ -681,6 +681,7 @@ describe('PlayerComponent', () => {
 
     const arenaBonus = fixture.nativeElement.querySelector('.player__attack-bonus');
     expect(arenaBonus).toHaveTextContent('+5');
+    expect(arenaBonus).toHaveTextContent(/Бонус к попаданию/);
   });
 
   it('includes a temporary Strength modifier and Rage in mace attacks and damage', async () => {
