@@ -21,7 +21,7 @@ import { InventoryService } from '../../core/services/inventory/inventory.servic
 import { LoggerService } from '../../core/services/logger/logger.service';
 import { DisplaySettingsService } from '../../core/services/display-settings/display-settings.service';
 import { CombatEffectRulesService } from '../../core/services/combat-effect-rules/combat-effect-rules.service';
-import { Subscription } from 'rxjs';
+import { Subscription, from } from 'rxjs';
 import { CharacterParserService } from '../../core/services/characterParser/characterParser.service';
 import { ParsedCharacter } from '../../core/models/character.model';
 import { CharacterResource } from '../../core/models/character-resource.model';
@@ -1246,12 +1246,12 @@ export class PlayerComponent implements OnDestroy {
     if (!this.canAttack()) return;
     const enemy = this.selectedEnemy();
     if (!enemy) return;
-    this.battleService
-      .takeDamage(enemy.id, this.submittedAttackDamage())
-      .then(() => {
+    from(this.battleService.takeDamage(enemy.id, this.submittedAttackDamage())).subscribe({
+      next: () => {
         if (version !== this.sessionVersion) return;
         this.attackState.update((state) => ({ ...state, damage: 0, mode: 'additional' }));
-      })
-      .catch((error: unknown) => this.logger.error('PlayerComponent.attack', error));
+      },
+      error: (error: unknown) => this.logger.error('PlayerComponent.attack', error),
+    });
   }
 }

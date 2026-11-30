@@ -5,6 +5,7 @@ import { ParsedCharacter } from '../../../../core/models/character.model';
 import { GameEffectDefinition } from '../../../../core/models/game-effect.model';
 import { BattleService } from '../../../../core/services/battle/battle.service';
 import { CharacterService } from '../../../../core/services/character/character.service';
+import { firstValueFrom, from } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class GameEffectService {
@@ -50,10 +51,10 @@ export class GameEffectService {
 
     switch (effect.kind) {
       case 'healing':
-        await this.battle.heal(target.id, amount);
+        await firstValueFrom(from(this.battle.heal(target.id, amount)));
         return;
       case 'damage':
-        await this.battle.takeDamage(target.id, amount);
+        await firstValueFrom(from(this.battle.takeDamage(target.id, amount)));
         return;
       case 'status': {
         const applied = await this.battle.addStatusEffect(target.id, effect.status, {

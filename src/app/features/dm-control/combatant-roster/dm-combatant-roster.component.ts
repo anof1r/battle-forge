@@ -9,6 +9,7 @@ import {
 import { Combatant } from '../../../core/models/combatant.model';
 import { BattleService } from '../../../core/services/battle/battle.service';
 import { LoggerService } from '../../../core/services/logger/logger.service';
+import { from } from 'rxjs';
 
 @Component({
   selector: 'app-dm-combatant-roster',
@@ -54,19 +55,17 @@ export class DmCombatantRosterComponent {
   }
 
   recordDeathSave(combatantId: string, result: DeathSaveResult): void {
-    this.battleService
-      .recordDeathSave(combatantId, result)
-      .catch((error: unknown) =>
+    from(this.battleService.recordDeathSave(combatantId, result)).subscribe({
+      error: (error: unknown) =>
         this.logger.error('DmCombatantRosterComponent.recordDeathSave', error),
-      );
+    });
   }
 
   reviveCombatant(combatantId: string): void {
-    this.battleService
-      .revive(combatantId, 1)
-      .catch((error: unknown) =>
+    from(this.battleService.revive(combatantId, 1)).subscribe({
+      error: (error: unknown) =>
         this.logger.error('DmCombatantRosterComponent.reviveCombatant', error),
-      );
+    });
   }
 
   lifeStatusLabel(combatant: Combatant): string {

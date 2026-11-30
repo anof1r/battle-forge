@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
+import { Observable, from } from 'rxjs';
 import { COMBATANT_STATUS, COMBATANT_TYPE } from '../../../core/constants/combatant.constants';
 import { Combatant } from '../../../core/models/combatant.model';
 import { BattleService } from '../../../core/services/battle/battle.service';
@@ -156,10 +157,11 @@ export class DmHpControlComponent {
     this.selectedCombatantIds.set([]);
   }
 
-  private finishOperation(operation: Promise<unknown>, method: string): void {
-    operation
-      .then(() => this.resetForm())
-      .catch((error: unknown) => this.logger.error(`DmHpControlComponent.${method}`, error));
+  private finishOperation(operation: Promise<unknown> | Observable<unknown>, method: string): void {
+    from(operation).subscribe({
+      next: () => this.resetForm(),
+      error: (error: unknown) => this.logger.error(`DmHpControlComponent.${method}`, error),
+    });
   }
 
   private clampHealingAmount(): void {

@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Observable, ReplaySubject } from 'rxjs';
+import { Observable, ReplaySubject, firstValueFrom, from } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import {
   BATTLE_STATUS,
@@ -11,6 +11,7 @@ import {
 } from '../../constants';
 import { BattleRoom, Combatant, CreatureTemplate } from '../../models';
 import { BattleService } from './battle.service';
+import { BattleApiService } from './battle-api/battle-api.service';
 import { CharacterService } from '../character/character.service';
 import { DamageCalculationService } from '../damage-calculation/damage-calculation.service';
 import { RealtimeDataService } from '../realtime-data/realtime-data.service';
@@ -99,6 +100,13 @@ describe('BattleService', () => {
     TestBed.configureTestingModule({
       providers: [
         BattleService,
+        {
+          provide: BattleApiService,
+          useValue: {
+            update: (updates: Record<string, unknown>) =>
+              from(realtimeData.update(ROOM_PATH, updates)),
+          },
+        },
         DamageCalculationService,
         { provide: RealtimeDataService, useValue: realtimeData },
         { provide: CharacterService, useValue: characterService },
@@ -341,7 +349,7 @@ describe('BattleService', () => {
     await setup();
     realtimeData.clearCalls();
 
-    await service.takeDamage('enemy-1', 4);
+    await firstValueFrom(service.takeDamage('enemy-1', 4));
 
     expect(realtimeData.updateMock).toHaveBeenCalledWith(ROOM_PATH, expect.objectContaining({
       'combatants/enemy-1/currentHp': 6,
@@ -367,7 +375,7 @@ describe('BattleService', () => {
     await setup();
     realtimeData.clearCalls();
 
-    await service.takeDamage('enemy-1', 4);
+    await firstValueFrom(service.takeDamage('enemy-1', 4));
 
     expect(realtimeData.updateMock).toHaveBeenCalledWith(ROOM_PATH, expect.objectContaining({
       'combatants/enemy-1/currentHp': 6,
@@ -403,7 +411,7 @@ describe('BattleService', () => {
     );
     realtimeData.clearCalls();
 
-    await service.takeDamage('player-aria', 10);
+    await firstValueFrom(service.takeDamage('player-aria', 10));
 
     expect(realtimeData.updateMock).toHaveBeenCalledWith(ROOM_PATH, expect.objectContaining({
       'combatants/player-aria/currentHp': 0,
@@ -421,7 +429,7 @@ describe('BattleService', () => {
     await setup();
     realtimeData.clearCalls();
 
-    await service.takeDamage('enemy-1', 20);
+    await firstValueFrom(service.takeDamage('enemy-1', 20));
 
     expect(realtimeData.updateMock).toHaveBeenCalledWith(ROOM_PATH, expect.objectContaining({
       'combatants/enemy-1/currentHp': 0,
@@ -452,7 +460,7 @@ describe('BattleService', () => {
     realtimeData.clearCalls();
 
     await expect(
-      service.recordDeathSave('player_Aria', DEATH_SAVE_RESULT.SUCCESS),
+      firstValueFrom(service.recordDeathSave('player_Aria', DEATH_SAVE_RESULT.SUCCESS)),
     ).resolves.toBe(true);
 
     expect(realtimeData.updateMock).toHaveBeenCalledWith(ROOM_PATH, expect.objectContaining({
@@ -482,7 +490,7 @@ describe('BattleService', () => {
     );
     realtimeData.clearCalls();
 
-    await service.recordDeathSave('player_Aria', DEATH_SAVE_RESULT.FAILURE);
+    await firstValueFrom(service.recordDeathSave('player_Aria', DEATH_SAVE_RESULT.FAILURE));
 
     expect(realtimeData.updateMock).toHaveBeenCalledWith(ROOM_PATH, expect.objectContaining({
       'combatants/player_Aria/currentHp': 0,
@@ -508,7 +516,7 @@ describe('BattleService', () => {
     );
     realtimeData.clearCalls();
 
-    await service.recordDeathSave('player_Aria', DEATH_SAVE_RESULT.CRITICAL_SUCCESS);
+    await firstValueFrom(service.recordDeathSave('player_Aria', DEATH_SAVE_RESULT.CRITICAL_SUCCESS));
 
     expect(realtimeData.updateMock).toHaveBeenCalledWith(ROOM_PATH, expect.objectContaining({
       'combatants/player_Aria/currentHp': 1,
@@ -528,7 +536,7 @@ describe('BattleService', () => {
     );
     realtimeData.clearCalls();
 
-    await expect(service.revive('player_Aria')).resolves.toBe(true);
+    await expect(firstValueFrom(service.revive('player_Aria'))).resolves.toBe(true);
     expect(realtimeData.updateMock).toHaveBeenCalledWith(ROOM_PATH, expect.objectContaining({
       'combatants/player_Aria/currentHp': 1,
       'combatants/player_Aria/status': COMBATANT_STATUS.ALIVE,
@@ -541,7 +549,7 @@ describe('BattleService', () => {
     await setup();
     realtimeData.clearCalls();
 
-    await service.takeDamage('missing', 5);
+    await firstValueFrom(service.takeDamage('missing', 5));
 
     expect(realtimeData.updateMock).not.toHaveBeenCalled();
     expect(characterService.updatePlayerHp).not.toHaveBeenCalled();
@@ -566,7 +574,7 @@ describe('BattleService', () => {
     );
     realtimeData.clearCalls();
 
-    await service.damageAll(3);
+    await firstValueFrom(service.damageAll(3));
 
     expect(realtimeData.updateMock).toHaveBeenCalledOnce();
     expect(realtimeData.updateMock).toHaveBeenCalledWith(ROOM_PATH, {
@@ -841,7 +849,7 @@ describe('BattleService', () => {
     );
     realtimeData.clearCalls();
 
-    await service.heal('enemy-1', 10);
+    await firstValueFrom(service.heal('enemy-1', 10));
 
     expect(realtimeData.updateMock).toHaveBeenCalledWith(ROOM_PATH, expect.objectContaining({
       'combatants/enemy-1/currentHp': 10,
@@ -870,7 +878,7 @@ describe('BattleService', () => {
     );
     realtimeData.clearCalls();
 
-    await service.heal('player_Aria', 3);
+    await firstValueFrom(service.heal('player_Aria', 3));
 
     expect(characterService.updatePlayerHealth).toHaveBeenCalledWith('Aria', 7, 0);
   });
@@ -895,7 +903,7 @@ describe('BattleService', () => {
     );
     realtimeData.clearCalls();
 
-    await service.heal('player_Aria', 4);
+    await firstValueFrom(service.heal('player_Aria', 4));
 
     expect(realtimeData.updateMock).toHaveBeenCalledWith(ROOM_PATH, expect.objectContaining({
       'combatants/player_Aria/currentHp': 4,
@@ -1273,7 +1281,7 @@ describe('BattleService', () => {
     vi.spyOn(globalThis.crypto, 'randomUUID').mockReturnValue(UUID);
     await setup();
     realtimeData.clearCalls();
-    await service.takeDamage('enemy-1', 1);
+    await firstValueFrom(service.takeDamage('enemy-1', 1));
     expect(service.canUndo()).toBe(true);
 
     await service.startBattle();
@@ -1313,7 +1321,7 @@ describe('BattleService', () => {
     await setup(createRoom({ combatants: { player_Aria: aria }, initiativeOrder: ['player_Aria'] }));
     realtimeData.clearCalls();
 
-    await service.takeDamage('player_Aria', 7);
+    await firstValueFrom(service.takeDamage('player_Aria', 7));
 
     expect(realtimeData.updateMock).toHaveBeenCalledWith(ROOM_PATH, expect.objectContaining({
       'combatants/player_Aria/currentHp': 8,
@@ -1339,7 +1347,7 @@ describe('BattleService', () => {
     }));
     realtimeData.clearCalls();
 
-    await service.damageMany(['goblin', 'player_Aria', 'goblin', 'missing'], 4);
+    await firstValueFrom(service.damageMany(['goblin', 'player_Aria', 'goblin', 'missing'], 4));
 
     expect(realtimeData.updateMock).toHaveBeenCalledOnce();
     expect(realtimeData.updateMock).toHaveBeenCalledWith(ROOM_PATH, expect.objectContaining({
