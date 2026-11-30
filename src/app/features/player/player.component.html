@@ -895,13 +895,16 @@
                   }
                 </div>
                 <div class="player__attack-row">
-                  <label class="player__attack-label">{{
+                  <label class="player__attack-label" for="player-attack-damage">{{
                     'player.attack.damage' | transloco
                   }}</label>
                   <input
+                    id="player-attack-damage"
                     type="number"
                     class="player__attack-input"
+                    inputmode="numeric"
                     min="0"
+                    step="1"
                     [value]="attackState().damage"
                     (input)="onDamageInput($event)"
                   />

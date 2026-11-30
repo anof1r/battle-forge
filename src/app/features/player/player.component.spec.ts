@@ -456,6 +456,22 @@ describe('PlayerComponent', () => {
     expect(component.canAttack()).toBe(false);
   });
 
+  it('marks the damage field as numeric and requests a numeric mobile keyboard', () => {
+    component.character.set(character());
+    component.session.update((state) => ({ ...state, loggedIn: true }));
+    component.sheet.update((state) => ({ ...state, tab: 'arena' }));
+    battle.aliveEnemies.set([enemy]);
+    component.selectEnemy(enemy.id);
+    fixture.detectChanges();
+
+    const damageInput = fixture.nativeElement.querySelector('.player__attack-input') as HTMLInputElement;
+
+    expect(damageInput.type).toBe('number');
+    expect(damageInput.inputMode).toBe('numeric');
+    expect(fixture.nativeElement.querySelector('label[for="player-attack-damage"]'))
+      .toHaveTextContent('Урон (число)');
+  });
+
   it('accepts manually counted damage and allows an additional attack without a turn lock', async () => {
     battle.aliveEnemies.set([enemy]);
     component.selectEnemy(enemy.id);

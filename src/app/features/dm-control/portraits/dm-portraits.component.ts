@@ -9,7 +9,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { ImageCroppedEvent, ImageCropperComponent } from 'ngx-image-cropper';
+import { ImageCroppedEvent, ImageCropperComponent, LoadedImage } from 'ngx-image-cropper';
 import {
   AVATAR_OWNER_TYPE,
   AvatarOwnerType,
@@ -56,6 +56,7 @@ export class DmPortraitsComponent implements OnDestroy {
   readonly imageChangedEvent = signal<Event | null>(null);
   readonly croppedBlob = signal<Blob | null>(null);
   readonly previewUrl = signal<string | null>(null);
+  readonly sourceImageAspectRatio = signal<number | null>(null);
   readonly imageReady = signal(false);
   readonly loadingPlayers = signal(true);
   readonly saving = signal(false);
@@ -130,7 +131,9 @@ export class DmPortraitsComponent implements OnDestroy {
     this.previewUrl.set(event.objectUrl);
   }
 
-  onImageLoaded(): void {
+  onImageLoaded(image: LoadedImage): void {
+    const { width, height } = image.original.size;
+    this.sourceImageAspectRatio.set(width / height);
     this.imageReady.set(true);
   }
 
@@ -209,6 +212,7 @@ export class DmPortraitsComponent implements OnDestroy {
     this.revokePreviewUrl();
     this.imageChangedEvent.set(null);
     this.croppedBlob.set(null);
+    this.sourceImageAspectRatio.set(null);
     this.imageReady.set(false);
     if (clearInput) {
       const input = this.fileInput()?.nativeElement;

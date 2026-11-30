@@ -1,6 +1,8 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { ImageCropperComponent, LoadedImage } from 'ngx-image-cropper';
 import { AvatarService } from '../../../core/services/avatar/avatar.service';
 import { BattleService } from '../../../core/services/battle/battle.service';
 import { CharacterService } from '../../../core/services/character/character.service';
@@ -90,5 +92,21 @@ describe('DmPortraitsComponent', () => {
 
     expect(component.ownerType()).toBe('creature');
     expect(component.selectedOwner()).toBeNull();
+  });
+
+  it('sizes the crop workspace to the uploaded image aspect ratio', () => {
+    component.selectOwner('Aria');
+    component.imageChangedEvent.set(new Event('change'));
+    fixture.detectChanges();
+
+    const cropperDebugElement = fixture.debugElement.query(By.directive(ImageCropperComponent));
+    const cropper = cropperDebugElement.componentInstance as ImageCropperComponent;
+    cropper.imageLoaded.emit({
+      original: { size: { width: 4000, height: 3000 } },
+    } as LoadedImage);
+    fixture.detectChanges();
+
+    expect(component.sourceImageAspectRatio()).toBeCloseTo(4 / 3);
+    expect(cropper.format).toBe('webp');
   });
 });
