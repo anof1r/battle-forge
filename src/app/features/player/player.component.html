@@ -71,6 +71,7 @@
   }
 
   @if (session().loggedIn && character(); as char) {
+    <bf-player-status-visuals [effects]="playerActiveEffects()" />
     <div class="player__arena">
       <div class="player__hero">
         <div class="player__identity">
@@ -904,17 +905,24 @@
                     [value]="attackState().damage"
                     (input)="onDamageInput($event)"
                   />
-                  @if (activeRageEffect(); as rage) {
-                    @if (rageDamageBonus() > 0) {
-                      <div class="player__rage-damage-bonus" data-rage-bonus>
-                        <strong>{{ rage.customLabel }} +{{ rageDamageBonus() }}</strong>
-                        <span>
-                          {{ 'player.attack.totalDamage' | transloco }}:
-                          {{ attackState().damage }} + {{ rageDamageBonus() }} =
-                          {{ submittedAttackDamage() }}
-                        </span>
-                      </div>
-                    }
+                  @if (totalAttackDamageBonus() !== 0) {
+                    <div class="player__rage-damage-bonus" data-attack-damage-bonus>
+                      @if (activeRageEffect(); as rage) {
+                        @if (rageDamageBonus() > 0) {
+                          <strong data-rage-bonus>{{ rage.customLabel }} +{{ rageDamageBonus() }}</strong>
+                        }
+                      }
+                      @if (weaponDamageAbilityBonus() !== 0) {
+                        <strong data-stat-damage-bonus>
+                          {{ ('character.stats.' + weaponDamageAbility() + '.name') | transloco }}
+                          {{ weaponDamageAbilityBonus() > 0 ? '+' : '' }}{{ weaponDamageAbilityBonus() }}
+                        </strong>
+                      }
+                      <span>
+                        {{ 'player.attack.totalDamage' | transloco }}:
+                        {{ attackDamageBreakdown() }}
+                      </span>
+                    </div>
                   }
                 </div>
                 <div class="player__attack-row">

@@ -49,7 +49,7 @@ Thumbs.db
 # agents
 .agents*
 *.i18n-tmp
-
+.docs*
 #assets
 /public/assets
 

@@ -1,0 +1,317 @@
+:host {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: block;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.status-visuals,
+.status-visuals__effect {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.status-visuals__effect {
+  &--burning::before,
+  &--burning::after {
+    position: absolute;
+    right: -5%;
+    bottom: -3vh;
+    left: -5%;
+    height: 24vh;
+    content: '';
+    opacity: 0.42;
+    background: linear-gradient(to top, rgba(230, 48, 8, 0.7), rgba(255, 167, 28, 0.42) 54%, transparent);
+    clip-path: polygon(
+      0 100%, 0 58%, 4% 77%, 8% 14%, 12% 72%, 18% 38%, 23% 86%, 28% 8%,
+      33% 73%, 39% 31%, 44% 88%, 50% 3%, 55% 76%, 61% 44%, 66% 91%, 72% 18%,
+      77% 74%, 82% 33%, 87% 89%, 92% 9%, 97% 69%, 100% 39%, 100% 100%
+    );
+    filter: blur(6px);
+    mask-image: linear-gradient(to top, #000 5%, transparent 100%);
+  }
+
+  &--burning::before {
+    animation: status-flame 2.3s ease-in-out infinite alternate;
+  }
+
+  &--burning::after {
+    height: 17vh;
+    clip-path: polygon(
+      0 100%, 0 64%, 8% 84%, 15% 20%, 21% 78%, 29% 42%, 36% 92%, 45% 11%,
+      52% 77%, 61% 34%, 68% 90%, 76% 18%, 83% 79%, 91% 29%, 96% 78%, 100% 52%,
+      100% 100%
+    );
+    opacity: 0.3;
+    filter: blur(13px);
+    animation: status-flame 1.7s ease-in-out infinite alternate-reverse;
+  }
+
+  &--bleeding::before,
+  &--poisoned::before {
+    position: absolute;
+    top: -100vh;
+    right: 0;
+    left: 0;
+    height: 100vh;
+    content: '';
+    background-repeat: no-repeat;
+    animation: status-drops-fall 7s linear infinite;
+  }
+
+  &--bleeding::before {
+    background-image:
+      radial-gradient(ellipse 3px 7px at 8% 8%, rgba(192, 24, 34, 0.62) 55%, transparent 100%),
+      radial-gradient(ellipse 2px 6px at 27% 3%, rgba(212, 43, 48, 0.52) 55%, transparent 100%),
+      radial-gradient(ellipse 3px 8px at 52% 10%, rgba(175, 20, 32, 0.58) 55%, transparent 100%),
+      radial-gradient(ellipse 2px 6px at 76% 5%, rgba(222, 48, 46, 0.48) 55%, transparent 100%),
+      radial-gradient(ellipse 3px 7px at 94% 9%, rgba(184, 24, 38, 0.55) 55%, transparent 100%);
+  }
+
+  &--bleeding {
+    background:
+      linear-gradient(rgba(150, 0, 18, 0.065), rgba(150, 0, 18, 0.065)),
+      radial-gradient(ellipse at center, transparent 50%, rgba(112, 0, 15, 0.24) 100%);
+    box-shadow: inset 0 0 42px rgba(145, 4, 18, 0.12);
+    animation: status-blood-pulse 3s ease-in-out infinite alternate;
+  }
+
+  &--bleeding::after {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 16vh;
+    content: '';
+    background-image:
+      radial-gradient(ellipse 18% 32% at 50% 100%, rgba(153, 0, 17, 0.3), transparent 100%),
+      linear-gradient(168deg, transparent 44%, rgba(86, 0, 12, 0.66) 48%, rgba(217, 45, 53, 0.56) 51%, transparent 56%);
+    background-position: center, center bottom 3vh;
+    background-size: 100% 100%, 132px 24px;
+    background-repeat: no-repeat;
+    filter: blur(1px);
+    animation: status-wound-pulse 2.8s ease-in-out infinite alternate;
+  }
+
+  &--poisoned::before {
+    background-image:
+      radial-gradient(ellipse 3px 7px at 15% 6%, rgba(89, 213, 72, 0.56) 55%, transparent 100%),
+      radial-gradient(ellipse 2px 6px at 39% 11%, rgba(115, 232, 70, 0.5) 55%, transparent 100%),
+      radial-gradient(ellipse 3px 8px at 63% 4%, rgba(61, 184, 63, 0.58) 55%, transparent 100%),
+      radial-gradient(ellipse 2px 6px at 87% 9%, rgba(137, 230, 70, 0.5) 55%, transparent 100%);
+    animation-duration: 9s;
+  }
+
+  &--poisoned {
+    background:
+      linear-gradient(rgba(30, 145, 38, 0.06), rgba(30, 145, 38, 0.06)),
+      radial-gradient(ellipse at center, transparent 48%, rgba(24, 112, 20, 0.22) 100%);
+    box-shadow: inset 0 0 76px rgba(35, 132, 24, 0.18);
+  }
+
+  &--frozen {
+    background: rgba(139, 219, 255, 0.075);
+    box-shadow: inset 0 0 100px rgba(91, 192, 246, 0.22);
+  }
+
+  &--frozen::before {
+    position: absolute;
+    inset: 0;
+    content: '';
+    opacity: 0.4;
+    background-image:
+      radial-gradient(circle at 11% 21%, rgba(226, 248, 255, 0.68) 0 1px, transparent 2px),
+      radial-gradient(circle at 73% 14%, rgba(226, 248, 255, 0.6) 0 2px, transparent 3px),
+      radial-gradient(circle at 31% 63%, rgba(226, 248, 255, 0.58) 0 1px, transparent 2px),
+      radial-gradient(circle at 86% 72%, rgba(226, 248, 255, 0.64) 0 2px, transparent 3px);
+    animation: status-snow 8s linear infinite;
+  }
+
+  &--frightened {
+    background: radial-gradient(ellipse at center, transparent 45%, rgba(44, 20, 63, 0.2) 100%);
+    animation: status-fear 3.4s ease-in-out infinite alternate;
+  }
+
+  &--charmed {
+    background: rgba(255, 105, 180, 0.045);
+  }
+
+  &--petrified {
+    background-color: rgba(147, 148, 137, 0.075);
+    background-image:
+      linear-gradient(28deg, transparent 49.7%, rgba(205, 207, 190, 0.1) 50%, transparent 50.4%),
+      linear-gradient(151deg, transparent 49.8%, rgba(70, 73, 69, 0.12) 50%, transparent 50.35%);
+    background-size: 230px 190px, 310px 260px;
+    box-shadow: inset 0 0 90px rgba(190, 193, 177, 0.12);
+  }
+}
+
+.status-visuals__snowflake {
+  position: absolute;
+  top: -10%;
+  width: 2px;
+  height: 14px;
+  border-radius: 2px;
+  background: rgba(235, 250, 255, 0.62);
+  box-shadow: 0 0 7px rgba(166, 226, 255, 0.7);
+  animation: status-snowflake-fall 9s linear infinite;
+
+  &::before,
+  &::after {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 2px;
+    height: 14px;
+    border-radius: 2px;
+    content: '';
+    background: inherit;
+  }
+
+  &::before {
+    transform: rotate(60deg);
+  }
+
+  &::after {
+    transform: rotate(-60deg);
+  }
+
+  &--one {
+    left: 18%;
+  }
+
+  &--two {
+    left: 57%;
+    animation-delay: -3.5s;
+    animation-duration: 11s;
+  }
+
+  &--three {
+    left: 83%;
+    animation-delay: -6s;
+    animation-duration: 10s;
+  }
+}
+
+.status-visuals__heart {
+  position: absolute;
+  top: 105%;
+  left: 24%;
+  width: 12px;
+  height: 12px;
+  transform: rotate(-45deg);
+  background: rgba(255, 119, 180, 0.64);
+  filter: drop-shadow(0 0 5px rgba(255, 105, 180, 0.4));
+  animation: status-heart-float 8s ease-in infinite;
+
+  &::before,
+  &::after {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    content: '';
+    background: inherit;
+  }
+
+  &::before {
+    top: -6px;
+    left: 0;
+  }
+
+  &::after {
+    top: 0;
+    left: 6px;
+  }
+
+  &--two {
+    left: 64%;
+    width: 9px;
+    height: 9px;
+    opacity: 0.75;
+    animation-delay: -3s;
+    animation-duration: 10s;
+
+    &::before,
+    &::after {
+      width: 9px;
+      height: 9px;
+    }
+
+    &::before {
+      top: -4.5px;
+    }
+
+    &::after {
+      left: 4.5px;
+    }
+  }
+
+  &--three {
+    left: 87%;
+    opacity: 0.6;
+    animation-delay: -5.5s;
+    animation-duration: 9s;
+  }
+}
+
+@keyframes status-flame {
+  from { transform: scaleY(0.86) translateY(3%); }
+  to { transform: scaleY(1.08) translateY(-2%); }
+}
+
+@keyframes status-drops-fall {
+  from { transform: translateY(0); }
+  to { transform: translateY(200vh); }
+}
+
+@keyframes status-blood-pulse {
+  from { box-shadow: inset 0 0 34px rgba(145, 4, 18, 0.08); }
+  to { box-shadow: inset 0 0 68px rgba(145, 4, 18, 0.2); }
+}
+
+@keyframes status-wound-pulse {
+  from { opacity: 0.56; }
+  to { opacity: 0.88; }
+}
+
+@keyframes status-snow {
+  from { transform: translateY(-2%); }
+  to { transform: translateY(3%); }
+}
+
+@keyframes status-snowflake-fall {
+  from { transform: translateY(0) rotate(0); }
+  to { transform: translateY(115vh) rotate(180deg); }
+}
+
+@keyframes status-fear {
+  from { opacity: 0.55; }
+  to { opacity: 1; }
+}
+
+@keyframes status-heart-float {
+  0% { transform: translateY(0) rotate(-45deg) scale(0.8); opacity: 0; }
+  12% { opacity: 0.75; }
+  88% { opacity: 0.45; }
+  100% { transform: translateY(-115vh) rotate(-45deg) scale(1.12); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .status-visuals__effect,
+  .status-visuals__effect::before,
+  .status-visuals__effect::after,
+  .status-visuals__snowflake,
+  .status-visuals__heart {
+    animation: none !important;
+  }
+
+  .status-visuals__snowflake,
+  .status-visuals__heart {
+    display: none;
+  }
+}

@@ -37,6 +37,7 @@ import { COMBATANT_STATUS, COMBATANT_TYPE } from '../../core/constants/combatant
 import { StatusEffectListComponent } from '../../shared/ui/status-effect-list/status-effect-list.component';
 import { DamageResistanceListComponent } from '../../shared/ui/damage-resistance-list/damage-resistance-list.component';
 import { CombatantLifeStateComponent } from '../../shared/ui/combatant-life-state/combatant-life-state.component';
+import { PlayerStatusVisualsComponent } from './status-visuals/player-status-visuals.component';
 import { LanguageSwitcherComponent } from '../../shared/ui/language-switcher/language-switcher.component';
 import { AvatarComponent } from '../../shared/ui/avatar/avatar.component';
 import {
@@ -85,6 +86,7 @@ import {
     StatusEffectListComponent,
     DamageResistanceListComponent,
     CombatantLifeStateComponent,
+    PlayerStatusVisualsComponent,
     LanguageSwitcherComponent,
     AvatarComponent,
   ],
@@ -155,10 +157,20 @@ export class PlayerComponent implements OnDestroy {
     const character = this.character();
     if (!character) return [];
 
+    const effectiveStats = {
+      ...character.stats,
+      str: this.getStatValue('str'),
+      dex: this.getStatValue('dex'),
+      con: this.getStatValue('con'),
+      int: this.getStatValue('int'),
+      wis: this.getStatValue('wis'),
+      cha: this.getStatValue('cha'),
+    };
+
     return character.weapons.map((weapon) => {
       const attackBonus = getWeaponAttackBonus(
         weapon,
-        character.stats,
+        effectiveStats,
         character.level,
         character.proficiencyBonus,
       );
@@ -306,9 +318,27 @@ export class PlayerComponent implements OnDestroy {
     const ability = weapon ? getWeaponAttackAbility(weapon) : null;
     return this.combatEffectRules.damageBonus(rage?.effectRuleId, level, ability);
   });
-  readonly submittedAttackDamage = computed(
-    () => this.attackState().damage + this.rageDamageBonus(),
+  readonly weaponDamageAbility = computed(() => {
+    const weapon = this.selectedWeapon();
+    return weapon ? getWeaponAttackAbility(weapon) : null;
+  });
+  readonly weaponDamageAbilityBonus = computed(() => {
+    const character = this.character();
+    const ability = this.weaponDamageAbility();
+    if (!character || !ability) return 0;
+    return getAbilityModifier(this.getStatValue(ability)) -
+      getAbilityModifier(character.stats[ability]);
+  });
+  readonly totalAttackDamageBonus = computed(() =>
+    this.rageDamageBonus() + this.weaponDamageAbilityBonus(),
   );
+  readonly submittedAttackDamage = computed(
+    () => Math.max(0, this.attackState().damage + this.totalAttackDamageBonus()),
+  );
+  readonly attackDamageBreakdown = computed(() => {
+    const bonus = this.totalAttackDamageBonus();
+    return `${this.attackState().damage} ${bonus >= 0 ? '+' : '-'} ${Math.abs(bonus)} = ${this.submittedAttackDamage()}`;
+  });
 
   readonly selectedEnemy = computed(() => {
     const id = this.attackState().enemyId;
@@ -320,6 +350,7 @@ export class PlayerComponent implements OnDestroy {
     return (
       this.selectedEnemy() !== null &&
       this.attackState().damage > 0 &&
+      this.submittedAttackDamage() > 0 &&
       Number.isFinite(this.attackState().damage)
     );
   });

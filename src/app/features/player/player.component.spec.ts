@@ -6,7 +6,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import { COMBATANT_STATUS, COMBATANT_TYPE } from '../../core/constants/combatant.constants';
 import { ParsedCharacter } from '../../core/models/character.model';
 import { LANGUAGE_STORAGE_KEY } from '../../core/i18n/i18n.constants';
-import { Combatant, SpellData } from '../../core/models/combatant.model';
+import { ActiveStatusEffect, Combatant, SpellData } from '../../core/models/combatant.model';
 import { InventoryItem } from '../../core/models/inventory-item.model';
 import { BattleService } from '../../core/services/battle/battle.service';
 import { CharacterService } from '../../core/services/character/character.service';
@@ -219,6 +219,19 @@ describe('PlayerComponent', () => {
 
     expect(fixture.nativeElement.querySelector('[data-stat-modifier="armorClass"]'))
       .toHaveTextContent('+2 · Rage');
+  });
+
+  it('renders the status visuals from the logged-in combatant effects', () => {
+    component.session.update((state) => ({ ...state, loggedIn: true }));
+    component.character.set(character());
+    battle.sortedCombatants.set([{
+      ...ally,
+      activeEffects: [{ id: 'burning', type: 'burning', appliedAt: 1 } as ActiveStatusEffect],
+    }]);
+
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.status-visuals__effect--burning')).not.toBeNull();
   });
 
   it('rejects an empty login without calling the character service', () => {
@@ -499,7 +512,7 @@ describe('PlayerComponent', () => {
     component.attack();
 
     expect(fixture.nativeElement.querySelector('[data-rage-bonus]')).toHaveTextContent(`${rageName} +2`);
-    expect(fixture.nativeElement.querySelector('[data-rage-bonus]')).toHaveTextContent('8 + 2 = 10');
+    expect(fixture.nativeElement.querySelector('[data-attack-damage-bonus]')).toHaveTextContent('8 + 2 = 10');
     expect(component.effectiveArmorClass()).toBe(13);
     expect(component.combatantArmorClass(battle.sortedCombatants()[0]!)).toBe(13);
     await vi.waitFor(() => expect(battle.takeDamage).toHaveBeenCalledWith(enemy.id, 10));
@@ -652,6 +665,47 @@ describe('PlayerComponent', () => {
 
     const arenaBonus = fixture.nativeElement.querySelector('.player__attack-bonus');
     expect(arenaBonus).toHaveTextContent('+5');
+  });
+
+  it('includes a temporary Strength modifier and Rage in mace attacks and damage', async () => {
+    // Arrange
+    component.character.set(character({
+      class: 'Barbarian',
+      stats: { str: 15, dex: 14, con: 12, int: 18, wis: 11, cha: 10 },
+      weapons: [{ name: 'Mace', damage: '1d6 + STR', damageType: 'bludgeoning' }],
+    }));
+    component.session.update((state) => ({ ...state, loggedIn: true }));
+    component.sheet.update((state) => ({ ...state, tab: 'arena' }));
+    battle.sortedCombatants.set([{
+      ...ally,
+      activeEffects: [
+        {
+          id: 'strength-buff', type: 'buff', appliedAt: 1,
+          customLabel: 'Potion of Strength', statModifiers: [{ stat: 'str', value: 2 }],
+        },
+        {
+          id: 'rage-effect', type: 'resource-active', appliedAt: 1,
+          customLabel: 'Rage', effectRuleId: 'barbarian-rage-2024',
+        },
+      ],
+    }]);
+    battle.aliveEnemies.set([enemy]);
+    component.selectEnemy(enemy.id);
+    component.attackState.update((state) => ({ ...state, damage: 7 }));
+    fixture.detectChanges();
+
+    // Act
+    component.attack();
+
+    // Assert
+    expect(component.selectedWeaponAttackBonus()).toBe('+6');
+    expect(component.submittedAttackDamage()).toBe(10);
+    expect(fixture.nativeElement.querySelector('[data-stat-damage-bonus]'))
+      .toHaveTextContent('+1');
+    expect(fixture.nativeElement.querySelector('[data-rage-bonus]')).toHaveTextContent('Rage +2');
+    expect(fixture.nativeElement.querySelector('[data-attack-damage-bonus]'))
+      .toHaveTextContent('7 + 3 = 10');
+    await vi.waitFor(() => expect(battle.takeDamage).toHaveBeenCalledWith(enemy.id, 10));
   });
 
   it('keeps current and maximum HP in one dedicated vitality value', () => {

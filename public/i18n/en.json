@@ -362,7 +362,7 @@
       "damage": "Damage",
       "totalDamage": "Total damage",
       "submit": "Attack",
-      "hint": "Players calculate damage manually. The number of attacks is not limited.",
+      "hint": "Enter rolled damage with the normal ability modifier. Temporary changes from buffs and Rage are added automatically. The number of attacks is not limited.",
       "selectEnemy": "Select an enemy to attack"
     },
     "footer": {

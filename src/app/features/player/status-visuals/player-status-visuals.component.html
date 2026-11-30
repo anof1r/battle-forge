@@ -1,0 +1,25 @@
+<div class="status-visuals" aria-hidden="true">
+  @for (visual of visuals(); track visual) {
+    <div
+      class="status-visuals__effect"
+      [class.status-visuals__effect--burning]="visual === statusEffectType.BURNING"
+      [class.status-visuals__effect--bleeding]="visual === statusEffectType.BLEEDING"
+      [class.status-visuals__effect--poisoned]="visual === statusEffectType.POISONED"
+      [class.status-visuals__effect--frozen]="visual === statusEffectType.FROZEN"
+      [class.status-visuals__effect--frightened]="visual === statusEffectType.FRIGHTENED"
+      [class.status-visuals__effect--charmed]="visual === statusEffectType.CHARMED"
+      [class.status-visuals__effect--petrified]="visual === statusEffectType.PETRIFIED"
+    >
+      @if (visual === statusEffectType.FROZEN) {
+        <span class="status-visuals__snowflake status-visuals__snowflake--one"></span>
+        <span class="status-visuals__snowflake status-visuals__snowflake--two"></span>
+        <span class="status-visuals__snowflake status-visuals__snowflake--three"></span>
+      }
+      @if (visual === statusEffectType.CHARMED) {
+        <span class="status-visuals__heart status-visuals__heart--one"></span>
+        <span class="status-visuals__heart status-visuals__heart--two"></span>
+        <span class="status-visuals__heart status-visuals__heart--three"></span>
+      }
+    </div>
+  }
+</div>
